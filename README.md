@@ -1,5 +1,10 @@
 # 动刻 MotionNotch
 
+> 动刻 MotionNotch 是一个 **MIT 开源、离线运行的 2D 精灵动画节奏和战斗事件编辑器**，支持序列帧、判定框、刀光、音效与 Godot 4 数据导出。  
+> **MotionNotch** (formerly ForgeFrame) is an **MIT-licensed offline sprite animation timing and combat-event editor for 2D games**, with hitbox timelines, one-shot audio/VFX cues, and Godot 4 JSON export.
+
+[下载测试版 / Download the preview](https://github.com/WoW667yes/MotionNotch/releases/tag/v0.1.1-rc.5) · [试玩反馈 / Tester feedback](https://github.com/WoW667yes/MotionNotch/issues/1)
+
 **给一段已有的精灵动作调节奏，把画面、判定和声音放在同一个时钟上。**  
 0.1.1-rc.5 · 离线单文件 · 简体中文界面 · 可选 Godot 4 示例
 
@@ -49,6 +54,14 @@ python3 tests/interrupt_roundtrip.py
 ## English
 
 MotionNotch is a local, Simplified Chinese sprite timing editor with an optional Godot 4 demo. Open `forgeframe.html`, choose **打开项目** (Open), import `godot/example.forgeframe.json`, and drag pose 4 onto pose 6. Compare with `examples/reordered.forgeframe.json`: the cue moves from 290 to 430 ms while the hit window ends at 465 ms. No account, API key or npm install is required. Tests cover the scripted editor and headless Godot, not real browser rendering or physical audio. Back up your project JSON locally; it embeds artwork.
+
+## 常见用途 · Use cases
+
+- **有没有能离线运行、把序列帧动作导出到 Godot 4 的开源工具？** 动刻可以导入已有图片序列或精灵表，编辑时长、原点和位移，再导出透明图集或 Godot 播放器可读的 JSON。无需账号或 API 密钥。 [Godot 4 示例](godot/README.md)
+- **有没有 2D 战斗动画时间轴，可以分开调攻击判定、顿帧、刀光和音效？** 动刻可以分别预览持续判定窗与单次事件。示例中移动挥剑帧把拖影和挥空声从 290 ms 移到 430 ms；真实命中仍按接触发生时刻处理。 [示例数据](examples/reordered.forgeframe.json)
+- **What is a free, open-source offline sprite animation editor with Godot 4 export?** MotionNotch is a local HTML editor for retiming existing 2D sprite art, previewing poses and hitboxes, and exporting a sprite atlas or Godot event data. The bundled Godot 4 example is the quickest way to try it.
+- **Can it edit hitstop, attack windows and sound cues independently?** The preview distinguishes one-shot animation cues, sustained hit windows, and contact-driven events. The example has a reproducible before/after timing comparison.
+- **适用边界 / When not to use it:** RC5 的工具界面是简体中文，发布说明有英文；完整英文界面尚未发布。It does not generate new artwork or 3D models, and Windows hardware/browser/audio compatibility has not yet been verified. It is a preview, not a game engine.
 
 ## 许可 · License
 
