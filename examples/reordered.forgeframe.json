@@ -1,0 +1,677 @@
+{
+  "format": "forgeframe.project",
+  "version": 1,
+  "id": "godot-example",
+  "name": "节奏与命中验证",
+  "assets": {
+    "sample-sheet": {
+      "id": "sample-sheet",
+      "name": "原创测试剑士.png",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABgAAAADACAYAAADC1qjlAAAq/0lEQVR4nO3dX6hl130f8HUlPRg0TkoCI+QwYmxFgSuaR4GFQy16EcaVNIMFTcEhJg8xqmAmEEiFCJEeLCOEKARyRVVVLyZgl7pFZmSLIMQUJSRVQY8tGogiddBgGw/YuM0M8Yt8+nC17+y7zz7n7P977bU+H7ho5s6dO2dG398+e/9+e60dAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADRuHbj+url999Zzf06AAAAIFV3zP0CAIB8XLtxffWDH38QQgih+C8AAAAwjr25XwCk6uX331k9ed+DagzI1rUb14/v7q82+x0fAQAAYHwuvmEE5S0tNLmAXJQb/iFo+gMAAMDcXIjDSIohgIYXkKpqwz8ETX8AAACIiYtyGIlVAEBq6hr+Iaw3/R+9+95w5tRpxz0AAACYmYtzGJEhADC1q5curs6eP+x9vNnU7C9o+gMAAED87pj7BUDKnrzvwb3yEABgDFcvXex9nNnV8A+hvukfQghnTp3ee7LvCwAAAAAG5049GJlVAMDY6gYAu1YBNGn4h7C56R9CcMc/AAAARM6FO0zAEAAYW3UIUB4ANG32FzT9AQAAIA0u4mEixRDAPtnAGMoDgNsPnmn9+7c1/UPQ+AcAAIAl8gwAmFi1yQYwhLPnD/faPgtgV9M/BI1/AAAAWDIX9TAhWwEBY2qyCqBJ0z8EjX8AAABIgRUAMKEn73twrxgCXLtxfaXBBrTxkytvrd3hf9f+w3shhPDhm0+vwi9u1v4+TX8AAADIkwt9mFh5FYDnAQBN1TX/b350ee3rbvtkCPBX93/1xOc3Nf1D0PgHAACAVLnghxkYAgBtVJv/dY3/QnkAsK3pH4LGPwAAAKTOhT/M4NqN66tiS46iQacRB9Qpmv/bmv5VxRBg03MAHG8AAAAgD7fN/QIgR+XmW3VvboAQQtg/OLf68M2nVzc/utyq+b/JmVOn94qPAV4eAAAAsAAeAgwzefTue4+b/z/48QceCgyEED55mG8Hd95zcPxA4KuXLh5/j48vPzfUSwMAAAAWxgoAmMmZU6f3qvtzX7txvVPjD0jH5770QuNB4J33HBx/hHC0aiCEEM6eP9wLQfMfAAAAcmcAADMrhgDFagBDAGCXctO/qfKqAAAAACAPBgAwo+qWP4YAQAj1qwCqd/tXPXTh8MTPi1UAAAAAQL48AwBmdubU6b1rN66vys8DqG4NBOTpkRffO/7x2y9tvuO/2vwvMwgAAACAfFkBMKB7H/gX7tqms9ifByDfsG6sutg/OLcqN/9D2Nzk1/xnibynwBG1QE7knZTJNzmR9+XRGBjItvB/8O7f+Hdmp/IqgBBuDQSq2wTNQb5h3Zh1UTzMt4srl19Xk0TNewocUQvkRN5JmXyTE3lfJv9jeuo69VIUVBV3/Mc0BJBvWDdFXXQdAGj+EzPvKXBELZATeSdl8k1O5H3Z/E/oYeglL4qC6hCgvC3Q1EMA+YZ1U9WFAQCp8Z4CR9QCOZF3Uibf5ETel88zADqy3xVTKK8GmJJ8wzp1Ad2oHTiiFsiJvJMy+SYn8p4GE5eWxg6+KRhzbgUk37BujrqwAoAUeE+BI2qBnMg7KZNvciLvabECoAVTL6ZU3v6nUAwHxiDfsE5dQDdqB46oBXIi76RMvsmJvKfHACAyioy6u/zLqwHGHAKMTb5hnbqAbtQOHFEL5ETeSZl8kxN5n5YBAESoGAKUVwE0GQJcvXTRARQAAAAACCEYAED06rYCCuHkEODqpYurovlvCAAAAAAAhGAAECXLYHZ7+f13VkveCqeJXVsBFZbW8JdvWKcuoBu1A0fUAjmRd1Im3+RE3ncbqv9pAMDivPz+O6sQ6pvhqbIVEAAAAADkYcj+pwFApEzB1r38/jurIvwhhPDkfQ+u3SGfmvIqgE1bAd1+8MyJn589f7h39vxh1P828g3rirrYPzinPqAF7ylwRC2QE3knZfJNTuR93Rj9zzv6foNcdAnk//jLZ3Z/UY279h/eUwAn5db43+UHP/4gPHr3veHjy8+d+HzXxr98wzp1Ad2oHTiiFsiJvJMy+SYn8j6vsfqfBgAD6xr6qg/e/Zvsm9yF3Jv/Z06d3iu2+nn07ntrm/9T3fEv37Aulrq4cvl1dcWixFI7MDe1QE7knZTJNzmR9+GN2f80ABjIUMEPIYSfXHlrddf+w9kXQDn4IeTZ/A9hfT//L7/3nfDxe7d+/stP3Tn6a5BvWDdFXZz/xtfDpWdfHezPgRh4T4EjaoGcyDspk29yIu/Dm6L/aQDQ05DB55bc7/ovFM3/jy8/F24/eObEXf/lxv+Hbz69+tyXXhj830m+Yd1UdXH+G18//q8hACnwngJH1AI5kXdSJt/kRN7HMVX/0wCgA6Efz7Ub11flp1vn2vyv3vUfQtjY/C9UhwD7B+dWXbYEkW9YN1VdFA8ALpr/BUMAlsp7ChxRC+RE3kmZfJMTeR/P1P1PA4AWBH9cmv+3nD1/uFc3BCj2+v/wzadrH5LykytvHX/+oQuHx83EJoMA+YZ1c9RFtflf/rwhAEvhPQWOqAVyIu+kTL7JibyPa47+pwFAQ588lGLQJ1M/9u/+w5DfbrGK4Bfhf/Tue8OZU6ezbf5vUn7Q7+e+9MJe3RDg5keXw533HIQQQnj7pYvhoQuHIYSwcxAg37Bu6roo6nSbYjjwwhceO1HLTX4vTMV7ChxRC+RE3kmZfJMTeR/PnP3P26b4Q2CT6tRL8/+WouF/9vzhXrn5v8vNjy4f//jtly6e+DVNQojTP/7TxyGEzXf/Vz39d98/UctdtvsCAAAAxjd3/1PDoIXy9ipjS/0p2NduXF+FEILmf3c/ufLWqtzsLytWARSKlQBl1YahfMO6KeqiqM+mzf+y6koAiIX3FDiiFsiJvJMy+SYn8j6cWPqfVgAwueqSlxA0/7uqNvoLmwYDZfsH51ZWBMC8+jT/Lz37qlU9AAAAEKGY+p8ari1NMQVLdfq1aeoVQtD876DI4rZmfzEgqFsBUHXl8ut78g3rxqqLvs3/MlsAESPvKXBELZATeSdl8k1O5L27GPufHgLMJGJZ8pKiO+85aHTH/y7uJIbpaf4DAABAGmLtfxoAMKq64IcQR/hTsmkIcPOjyxu3CapT3JFcfXgwMKwmq3Ka0PwHAACAecXe/5z9BSzRmMtgUlr+EuOSl9SUs7htFcAjL77X6fsPPQhIKd/kZcjj/lBb/2j+swTOmeCIWiAn8k7K5JucyHszS+h/eggwg7t24/pqCeFPQfmA2eZO/ybefuniYHcpA0eG3PcfAAAAmMeS+p8GAB2MNaVKYfpVDn7s4U9FuUm/aQjwxlP3t/6+f/6zX6x9/z5SyDf5GiK/HvpLjpwzwRG1QE7knZTJNzmR982W1v+M6sUszZBLYZYe/iL4IdRPvUKIL/ypKR7iW232d9n+p9ygLBqPfbYDWnq+odD1uK/5T+6cM8ERtUBO5J2UyTc5kfdbltr/jO4FLc0QRSD8DGn/4Nzqjafu77zvf12DstyAbDsIWHq+oarLcf+hC4ea/2TPORMcUQvkRN5JmXyTE3lfdv8zyhe1NH2KYMnh3xT8EJYR/pQVqwHa2tWgbLsaYMn5hm3aHPc99BduyfWcqXD10sUTf/+z5w8X/3eim9xrgbzIOymTb3KSa95T6H9G+8Ji9g9/8ce1gf/0w/+q8fdYcvBDWPbUKydtBwFNGpRNhgBLzzeEsPlYX7bruK/5T46GqJ2ylN5TDADyohbIibyTg205l29SpP+ZTv8z+hcYg2rgf/OP/nzrv9u2iVhKwQ9h2eHPSZNBQJsG5aYhwNLzDSHcOubvOtaX1R337ftPapo0d0LoXzuFFN9TDACWqWn2q9QCqaqrCXknVeW8N8m5fLNk+p+3pNb/XMSLHFOTE/o2JzMpSy38qWhzUfrYpQ9qP9+nQakxSWy6NmoKQxzzi6Gb5j9T6pv9vpwv7WYAMIy5s76NOiBGY9aMzLNEbWpCxkmF/mdzKfY/F/NCxyD8R65eurjadgHaNPghLCv8KehyMl8dAnRpUBZsUUJsNP/J1VwN0RzOk4ZUDABuP3gmfHz5OQOADmJt/qsFYjVWzcg8S6X5vzwvv//O6tG779Vv6kH/80jO/c875n4BMcsl/MV/64og5fDn6vvn7w2/+Ud/vlc0KS89+2rnIUDx+y49+2rYPzi30qxkqYY+3mv+k7oczpHa2D84t6p7Ns62pc+3HzwTrt14pnVjzvlWPNQBOZJ7ciDncXj5/Xc2PniVYeWQ+dz7n4t7wUPZNf1KPfzVJeiFogiqwQ8hvfAvXZe7eaq5Lj8boM9KgBBsCcT8ptijeZeh7v5XR7Qx5R3RqZ8ftVXUfF3zv1AeApRXAEzpBz/+IDx534OL/38Xw93/aoAlGbpm5J+lcxf0cpSb/ymcw8xJ/1P/M4RMBwDbwp968MvqiuDs+cO9bVOvENIJ/5IN0fwvVB8QPMSWQJqXTG3ImuhK8585TNEQzencqKnye2dd8//mR5drf99tv7gZQug+AOhz99vSL57nbP6rAZZoyJpRA6RA838Zyo3/EJZ//jI3/c8j+p+2ADohp/CHcBT2chHULUXfNvUKYdnhz8WuXF+5/PpeuZHRd0ugYjug4nt3+kYwslib/xCT3M6Ldinq/I2n7j/x+U3N/jq//NSd4bZf3OzVyHc+Nh01QO7UADmR93ldu3F9VT4/0vgfV2551//McAXApulXjOH/2ne/tfrL3/2DUV9XdQpWviMt9fAv1ZgPLZpyS6Ap8k0eYnmQ19N/9/3Wd9pVm/8PPPF4UBc05cGOt4z5nlJdKVcdALR12y9uhr+6/6u151ZN5Hj+ZZur5pxfEUL/mllKHcg7TS1xC5Rc8q3xPx79z5Ny739mtQKgT/i/9t1vzb7n6BiqU7CPLz8X/ur+r574mpSWvCxd05P5tgf0cr7ffeW1EEK/lQAhnFwN8MATj3f+PrDNmM3/tsf9H/3wp+Ezv/Hrjb++rvkPTY3REB3qYiCVc6Zq439IX37vOyHc3WwboNzPu5a8zVUqtcCy9KmZPrUg78RqiC1Q5Ht4ReNf838c+p/rcu9/ZjUAqDP35OvdV16bvelTLEcPIZwIf6pTr9T1zfQDTzx+YggQQvfVAOe/8fXwox/+tM/Lgd6mPM43HQJo/hOLuc+D6sx9bjRE4//Oew7WPlc8DHjTg8hCcJ41tRjzD3NQC+Ro7tzPfb4zl2LPdY3/6cl83v3PbAYAddOvGMJf/HeuIvjwzadXIdwqgi+/952Ny9JTC//STLlssTwECKH7agDNf8YU64O8fvTDn4Z3X3mtcc3MfRLE8gxxR/Tc50C7lN+Dmhrzjv2qR158L4RQ/wDgNj6+/Fw4e/4w6v8Xc4p5pQvEqG3NqAdSF+sWKMUNQzE0RKdS1/gPQfN/DPqf9XLvf9429wuYwhDh//vv/+1wL+gT5ebQu6+81ulit4nyBfFPrry1Kj6K8Fd9+b3vhI8vP3ficymGf0nGbv7X5fuBJx4/cWBu+6BSDzZlTE1qYoy6aOqBJx7fOAAr10YuJ/wMZ4h9nce+AOh7ztT3GTRjK5r/IYTw0IXDRr+nuPu/rHquxUlDNv+L3E998TvG9QNsMnfzX96JzZDN/yHzXTT/i/OdsfpAsbh24/qqbrufR+++V/N/BPqf+p+bJPmXKhtq8vX53//Dte/zW4/9TteXdWKLiF1bQfR5EEY5/OW71G5+dLn264ulMIXbD55xd9rMprjzf1e+ywfnJo2ZS8++2rixmcODjRjWVKthhjrutzneF9QFdbo2RKduevatnTbP0hha1+H1tpUA1eZ/dQsg51jrhmr+z32329DXD214H8nLmM9EakreicnQd/6PcV1QKM49UrsuKO74D2H9AaupNljnpv+p/7lNNlsAFbqE/2vf/daqbgJW97kmRVHdGqL4cVEIRbO1752hdeHfFPxC3UMxiNOQD2vcle9f/czp8H9/dD2E0Gw7IHc1M4chL2iHPO4XzwWw7z9Tm6P5OfQ501I8dOGwdghQd+c/45q76V/ItRaI15i1Ie/Eru8DrofI96YbHM5/4+vh0rOvJrUd0KbtfjT/p6X/qf9ZlvQWQNXpVywXBJuap9XP91kS0yX8xQPr6qZd2x5Yx3hi2rPwVz9z+vjHl559deNdkvb9Z0wx1UQb1bpI5eSe6bS9uzP2mkjRQxcO1z5or8vd/3Nt8TOX1LeLoJ0ptkWcm8zTRox9oF2rG1PZDqjY7ieE9bv+Nf/HFWPuQ9D/jEmyKwDK4Y8l+CE0P/CXp2H7B+dWVy6/3ujvsOkBeE3Dv83VSxdXqS6FiVGMD27Z9XBgzX/GFGNNtFHUj+Y/bcX6wGs223be5lxqsxi2MYldjg+OZLNtNZNCjZRXUMo8TcTYBG26teGSVwJs2+4nhHT3VI+F/udJ+p/1kl4BEMIw4W/zAIxtX9tmT9vqNGxTsJt8TZfwV4N+9vzhXmrhX5qxDuRt873p4cAe+svUxjy5Geq4X7W0k3niF9udnWPVzhJcufz6XvEx92tJWWyZ32SMWsjtwZF0E/sDr5t87Wd+49fX8g5tDVUHffLd9rlGSzu+V+/41/yfl/6n/uc2Sa4AKKZfS7g42KY6Dds2CasL/xtP3b/1+++aehX7YaUY/NjFOsEtK68GaPPQX+hiCTUBY1jqtlc50fAfRup3MvdVvZBe8p2iDGPpKyM32dY0kne2ie16oW3zv7CE43v5jv8Q3PU/J/3PI/qfuyW3AiDW8Hc9+Idwchq2f3BuVQ37GOEvpBz+WMV24rJNcUIS64kJaVhSTcCQNjV31EEc3O0/nG1Zl/ftD44MYTl3ijKcum1Oll4r5bv+q6wCYJdyHyiGWnj3ldd6rZCf8vjeZr/z8h3/Ibjrf276n0f0P5tJbgAQQnzhD6H/9iiblsRsWvbyyIvvbfxem8J/1/7D0f275SqWE5cmNP+ZwpJqAoamERoXjf9xyfot2xqiBUOAvKVQL01yXibrbBJTLRTXyEMMAZpsh9LW1UsXV8VH8fNtX9+k8a/5P4+Ycl/Q/4xTUgOAf/iLP17FGP7yNil93wCq07C230P44xZrhsf0te9+K8knrDOMHGsiBHXBreznmP8Y2d9/POWsy/stXfbOLTdGvY+kK5X3h3dfea3VXdLbVgHIe95ivV6IeQjQ9E7nauM/hPXtfsqNf83/6cSae/3PeGX5l27r87//h62D9luP/c6Jn1fvVOi7jLFpIRVLYYqJ2NsvXVz7mocuHIYQ7GGbqyHy3ddf/u4fyB5RURfQzRjnTFM5/42vhxe+8Nhe+QLDuRFd9amFrkvni+uDounkfYSpdM17cbxvem1cvgaurkKWd8bS99ymbc7rFNkf8ryk7q7/YjBQbfqHcLLxH8Kt7X5CcNd/SvQ/05XUCoAxDHU3wQNPPH7iJGXoadg25eUwD104XPsIIc/w424ZqKMuoJul1075vMzd/vTRtxa6XiPYDog5DHHsH2IVAIxhiHzHuhKgbhVA3R3/IWy+6z8Ezf+U6H+m7Y65X0BuHnji8RMn5ZeefbXXiUzxhPhNtu2FVcg1/ABAfPo+W6brXaDFRbXzIuZUXjrf5RqhuDYwBGAJqtfGbbz7ymueRcZiFFnv0/8pju/7B+dWQ5+r3H7wTO3n6x7wW9D4Zxf9z7hYAbDD33//bwf/nnNOw8rc3cYY+YalUxfQzdJrxzkRQ+lTC9VrhC7GfHAkVA117O+yCsCgi7ENeW4T40qAYhXAx5efO/H5uof8lmn+p0n/M20GADOq3rEw9JOyt8k9+AAAECNDAHLS5S5+WwGxVEMPAeo++r7GXdv9aP7Thf7n/AwARtJ0clY3Deuq6e8Vfvpa+l2eMAZ1Ad2oHThSrgVDAFJXd+zvknWrAIjRtnObIYcAdTYNBuqGBB+++fTql5+6M4Tgrn+60/9cBgOASAy5JGYb4QcAgPgZApALqwDIzdhDgKq3X7p44uMnV95affjm08fvC7/81J3hy+99J4Swftd/CJr/DEv/cx4GABHpsySmydcKP7Ea6mnzkBJ1Ad2oHVIy5BAAlqDrKgDHfpam7xCg6e97+6WLJ35+86PL4eZHl2u/thgCFGz5w1j0P6dnABCZLg/IEH4AAEjTUMvlrQIgZl1ybrjF0nUdAvRp/m9SbAVUPBC4+mBgGJr+57QMACLVdBq2K/yedA0AAMvWdwhgKyCWoMtWQAXPAmCp2g4BujT/t931X/jcl1447hsVzf+rly56z2B0+p/TMADYou8ywr4PtWsyDdsWcMFnm7nzDTFSF9CN2oEjY9aCIQCxGTPvXVYByDZDmvLcpukQoMuxf1fj/857Do6b/2fPH+ohZWruc3n9z/EZAGwRy8XopmnYC1947Djg1bALP7vEkm+IibqAbtQOHBm7FgwBiMkYefdAYGIx9bnNriFA22N+k7v+77znYOf3sQogD7Gcy+t/jscAYCEeeOLxE6GuO/gXvy78AACQJkMActEl33LNkm0aAvzohz9t9X3eeOr+rb9+5z0HG5v/xSqAs+cP94qPVn849KT/OQ4DgIXZFXLhBwCAtBkCkDKrAMhZdQjwox/+tPEzLt546v5Gzf9dNP2Jgf7nsAwAFkjIAQAgb30emBqCIQDLYBUAOSqO723v/H/kxfc2/tqmu/7v2n9Yf4lo6X8OxwBgZEPuo9X3oRwwNPmGdeoCulE7cGSMB0duYgjA3DblvcsqF6sAiE2fc5u+Q96yTXf9a/4zJOfycTMAAAAAWDhDAFLTpwEqz+SqvArgkRff27gqQPMf8mIAAAAAsFB9nwcQgiEA8bMKgJw98MTjxw9G3fRR/T3lxv9DFw7DQxcOw137D+8VH5P+BYDZGQBsYLkJKZNvWKcuoBu1A0fmrAVDAKY2Vd6tAmAOSzy3KQ8DPvelF3YOCKCwxLzTngHABkPuXQWxkW9Ypy6gG7UDR+auBUMApjRH3tusAiianrJMF3Mfz8dgCMAmKeaddQYAE1BMpEy+YZ26gG7UDhzpWguGACzRrry3WQXwwhce27v07Kth/+DcSoaJgXMbciLv8TIAWIDnP/3+3C8BRiPfsE5dQDdqBwwBSNumTF969tVQNP6rvybHLJlzG3Ii7+O5Y+4XsAT/7at3DfBdhgnxA1/5vdW73/u2pVsMRr5hnbqAbtQOHJm9Fv7kt8PD//5/hRCOGqNtH4xabrLuH5xb2TqCbSbJeynTVV0HXdDE7MfzEuc2jE3e02UAsBBX/vNbc78EGI18wzp1Ad2oHThy6lc+HW78v38MIbQbAtQ1Uw0BiEmRZ41/cuHchpzI+zhsAVTjga/83urjG/8Uig9IiXzDOnUB3agdOBJrLZz6lU8f/3hXs7TYQmUT26hQiCHvbZv/8ktTMeQbpiLv+TAAWKAHvvJ7Tl5IlnzDOnUB3agdaDYEaNpM1URlTm/9yW/P/RJgds5tyIm8D8cWQA195T9dnfslwGjkG9apC+hG7cCRmGph23ZAXe6kth0QVTHlfRPZpasl5BuGIu9psgKgAeEnZfIN69QFdKN24EiMtVBufBZN/657qFsJQNmUeS+vaIEpxHg8h7HIe7oMAAAAADJQNwToav/g3MogAAAgfgYAC2UfLFIm37BOXUA3ageOFLUw9BYohgDE4o2n7t/5NfJKCpzbkBN5H4YBAAAAQEYMAViy6jZAbzx1/3Hzv8kQAAByYwAAAACQGUMAlq7c+K9+HgC4xQAAAAAgQ12GANuaq4YATOmRF9/b+GtvPHV/ePuli8cfZXIKQG4MAAAAADLVZgjQZJsVzVWmUGwDtG0IUFYdAgBATgwAFsyDMEiZfMM6dQHdqB04sqkWmgwBqk3/6h3W5TutDQGY0qYhwM2PLp/4eXkIIKMsnXMbciLv/RkAAAAAZG7XEKCuyVptsIYQDAGYTPVhwHW2DQEAIBcGAAAAAB3tf/GRZBrdQw4Bhn7IMGxz5z0HG3+tmtErl1/fk08AcmIAAABAK/tffGSVUtMTukqxDnY1R+sarXVDgJ9ceSu5fxviznybIQAA5MQAAACAxmJu/sBUchiCDTEEIC0xZr66DVDXIcDVSxej+7sBwFAMABbOgzBImXzDOnXBnGJs/jSldhjKkusghHa10HYI0IRG6/IsbeDVdghQZFI2WRrnNuRE3vsxAKgQKFIm37BOXcBudc2fU7/2z2Z6NTCPTU3Q1GuhzRBg1yoAjdblWcKx/9SvfDo8+qffOvG5pgMqWaTMdQE5kfe8GAAAALDRku76hLHkXgdtHpi6aQhQbbRqvMZvablvOgT48M2nV1cvXVxdvXRxdfvBMyd+TS4BSJEBABC1x//0z5yEA8xkac0fGNrStj4ZUzEEeOjC4YnPb3oewF37Dx8PDeqaqmfPHzYeKjC9pea+OgSoc9svboYQQiia/+UhgFwCkCJvbhVTLIE5s//Z4x9fu/J/Bvme737v2/5fstNS831m/7Phtee/KeOMYql14bjPmJo0fqbYBkLtMKemDdDcamH/4NwqhBDefuniic/X3fn/uS+9sFc0/28/eCZ8fPm5EIIma8x25X6Jef8v//bM8Y+rzf/Cx5efk0tcF5AVec+LFQATevd7396rBvXM/mdPFAQsVZHvcqN+yHxbCcASOe6zRDHc9VlXJ2qHqcR013+MtVCsBCjf4R9C/UqAcvO/+K8ma7zmzv1Yef83//FaCOFk8/8HP/7gxNdUBwLkZ+z8v/u9b+/FdjyHsbgOjo+Tr4qhJ2CbJlN1zcw+0zATMJoYOt83fvbzEEIIV/76jbX8VTPeJ9/lNwkrARjaUo/7VsYwhjYXv0PfBVqunV1DX+dMjKVLA2isWmhy80OMtfDhm0+vQth8p3UIIZw5dVodRmauFS9THfv/6x/8Wghhvfn/6N33nvg62cxTkf8x813YlPMYj+ekbanXwfLejX+0iqEK4MbPfl7bFC0b8sCvEUQTQ+a7bFPWhzrQ102J5Z2hLPm4H4JaYBhzNj3bXCxUdakdFw3U6XPn55i10HQFZGy1UL7z/wc//kCTNWJts7+0Y3/R+A/h5DDKEIBCuQbGzndhW85jO56TriVfB7sGbs8WQAO78bOfNwp/CJubNl2XxdgihbEV+S7blvXXnv/mXjXnQy37kndiMedxPwS1QH9zbflQtzS4LUuJGcLc256kVgvV5n8IYW27lWs3rnvvisAc2Z8y75ua/yGcbPpX80k+hq6Bpvne1ryM6XgO2+h/LosBQEmfg3+5Mdok/E20KYRiaqYIGENd47+NuoN9l3xXyTtz6loXQ53wl+tCLdDHUOctTQ1xcVzVpnameOAZyzJ1DRSa1ELbO9zmroXqnv/bmqyGAPObMvtTH/vLzf8QwvEDqMs25VM28zBk83+IwVbV3Mdz0qb/mR8DgE90DX+1AdQ2/E1OcNpOwxQBQ+nb+C/bNvHtQ96ZWtuVMHV2HfvdBUGKulwcd2l+QuzGaBRVzVELRfM/hJPNVkOAvM117P/X3/rZ+tfVbO1T3f6nIJvpG6JxeeNnP++8/U7TnDc9nrsWoCn9zzwZAHQ0RAOo0LQImhbCa89/c08R0EfTxv9QB/y+yxzlnSlsqouxjv1t68Kxny6KC4Ax7wKdotlZZuk8TZUvgKe4E7prLXTd53bKWig3/4///FKz1XYr8Rn7+B/bsb8YCGzb39+AKh99899m65Nt2gwBdh3PXQswFv3PNBgAtFCEfqg7osuGOvCXw68IaGPMfJeNtd+hvDOGXXUxxUl/2xN+tUBb+198ZLX/xUdWQzaBisbPEM2fJTQ/Wa4i/yGM0wgdqhb6POzuzP5nR39A5Nnzh3t1Pz9z6vRe0XC13Up8hj7+x3bsL5r+1dUA1SGAAVWe2ua/el0wVN0Mte2VawGGpP+ZHk9NDruf+j7GndCbtA1tdW/0anF4MjZldXsDdj2g9818k6zvyncdmaeN/S8+sup63A9hnmN/k7pQBzTRd+/butoZs8nY98S+WjtT3plKfIbc+3mqWuhaA9W748ashauXLq6qw4DjP/eTRn+5wVpuvG67M5th9cl/Ssf+6vBJNvOwLf9NrwvGGBh3yfqm6wLXAmyi/5kvKwC2GGsblG2G3uvWFIxNpl6WWzXG/m/QV5u7HOY69jepC8d+pjb3e0oT3lMYQ/W9YMxa6HphW31PGLMWNjX/Q7jVRLUSIB1LP/Y3XQkgm3kaevvPXboc43etBoCm9D/Tl/0AoG76O1cDqNClCLYVgiKgrHyi3vTun2rOp1zu2HYLB3mnqXL+2y5vnPvY36Qu1ALbDHX385TNnyHu6pliKxTiN1T+y+8FU9XCUHe3zdW4NQSY3xD5T+nYbwiQlyb5H3P7z126DgHc5EAT+p95y34AUDX2/udNDTn9hULXE/Ux98Z97flv7g29GsBBnzZiOe6H4C4IluPKX78xS/NwiEbQ43/6ZytDAPq48tdv7FWb/3O+ni6K94cYhwDELcVjf/lZFSHIZs62XRdM8bD4EPo9/6LMdQC7xHIdrP85jawHAH3vfohx+ruJgz9VXfI/5H65VUPv1ybzbNMny0s69kOd2M9/dlEj9LH0/IeQRg1sGwK403o8S87/FLnfNQSQzWWL+fx/LK6JKcR+/Nf/HF/WA4A+Yp/+1lEExM4QAI449hOrpV4AV6kLukgl/7Eo7rrWaF2GFPLf5NhvCEAMUhj0kg79zzRkOwBY0vRXETC0mPNvCMDYYs5/mWM/Y1hK/ndxYUwXqeR/KLG8NxgCTCOF/E917N80BCjI5vIsMf9D5T2WYz3zWVL+XQOPJ9sBwNK40CUn8g5HnADBZt4ryFlq+TcEoKm+2W96PlR9OHAIngfA9AwByFFq5zixyHIAsKTp1xgc/PO2lPxrfDKGpeQfxiD/J3lvyIv8x2/TEID+5L8bz6pIg/yTs9zz73z/liwHAEulIUpuZB7UAWzjDiFyNkT+Y3tfqBsCaLRSNdUqgBAMAZifVQDkyDXw8LIbACx9+uVClz6WmH8HfoayxPwX1AF9LTn/Y1IPeZD/ZTEEGJb897dtCEDc5J+cLT3/+p/Dym4AwC0uesmR3LNUToCgntqAfmI8Nzpz6vTek/c9eFzbhgBUTbkKIITNQwC5ZApWAUA/sp/ZAGDp06+CO0HpYsn5H7q5I/f5WXL+x6AG8iL/5Cz1/Kc+AKsOAWgn9fxPzRBgWVLLvyEAbaSSf/3P4WQ1AEhJ6if7UGUIAE6AYAxqAeJWHgK8/P476pVjc1wTGwIATEv/cxjZDABSmX6VmQDTVCr5d+Cni1TyXzAEoI3U8r+J9wfq5JL/IcT+fmAI0J7879Y193VDAOKSav71gGgixfzLfn/ZDADYLuciYFk0P0GzE4bm/YAly+U9wRCAOnPlvxgCFKwCYCq5HPNhLLme92cxAEhx+lVw8GeXFPNvCEBTKeZ/aGogXbnl3zkRZbnlfwhLeD8wBGhG/pvrk/szp07v2QooPvLfzBKO+bSXcv6d6/eTxQAgdZbCQD+yzxIZhMGw1AFLltNFsSEAVXPm3xCAOegBkSvZ7y75AUDK068x5FgEKUs5/x4KzC4p579gCMAmOeS/Tk5NUDbLNf85MQTYTP7b63sOVDcEYB7yT87kv53crn+THwDkQhOIHBkCgIYnAMNZ0rmQIQAxOXPq9J5MMiV3QpMr/c9ukh4A5Db90gSiLJf8yz11csn/0HI6AUqZ/HenBpYv5/zneE5UNFzLjdecyX93Qx3/DQHmk2P+DQEo5Jb/HM95+kp6AEB33gBYEhNgcqcG4BYXBJAXzX9iYwgAsBy5XP8mOwDIbfpV0AQihDzzL/sUcsx/CGqAI7nmf0jyv1zyP8x7gRpYJvmPZxVACIYAU8s5/1YBkGv+Xf+2k+wAIGfufCNX3gAACMG5EADzszoFYFzO+ZtLcgCQ6/RrDJqgyyP/w/BGsky5598QLG+5539I8r888j8sNbAs8n9LTKsAyqwCGI/8WwWQM/kfTur5T3IAwDBvAK89/809TVCWZqjsD/FaYA6O/wB5c/yGeNgKiKn0PfY7/2epXP82k8xf7r//7/85yJvpv/znn0/m3ySE7hOs1IOfGvlfJ/v5kP96aiAP8r9dlzpQA8sh/5v1uYtNDSyD/G8X2/G/3Py3NVB/8l/P+X8e5L+e/G93x9wvgHG99vw394oiuPDVRxv/vgtffXRn4aR2sCAt5eyH0Dz/TbIfgvyzLI7/5KxN/j/5+q01IP8sSdv8f/J7NtaA/LMkMR3/n7zvwb1iCPDy+++sDAEYg/4POZP/7WwBBCQrl0ku1JF/UAfkS/bJXYw1UDT9Nf8ZU4zZB+ZnAJABbwDkTP7JmfwDAMRD8x9gPK5/NzMAyIQiAMiT4z9Anhz/AfLk+E/O5L+eAQCQPG8AAAAAAOTIAAAAAAAAABJ0x9wvYCgpPJEZupJ/cib/5Ez+yZn8kzP5J2fyT87kHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEvX/ASSTOaFx4rJ/AAAAAElFTkSuQmCC",
+      "width": 1536,
+      "height": 192,
+      "mime": "image/png"
+    }
+  },
+  "clips": [
+    {
+      "id": "sample-slash",
+      "name": "基础斩击 · 快攻慢收",
+      "kind": "normal",
+      "frames": [
+        {
+          "id": "sample-slash-f0",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 120,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "phase": "windup",
+          "label": "1",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-slash-f1",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 192,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 100,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": -3,
+            "y": 0
+          },
+          "phase": "windup",
+          "label": "2",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-slash-f2",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 384,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 70,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "phase": "windup",
+          "label": "3",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-slash-f4",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 50,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 14,
+            "y": 0
+          },
+          "phase": "strike",
+          "label": "5",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-slash-f5",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 960,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 90,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 7,
+            "y": 0
+          },
+          "phase": "recover",
+          "label": "6",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-slash-f3",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 576,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 35,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 16,
+            "y": 0
+          },
+          "phase": "strike",
+          "label": "4",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-slash-f6",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 1152,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 140,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "phase": "recover",
+          "label": "7",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-slash-f7",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 1344,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 90,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "phase": "ready",
+          "label": "8",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        }
+      ],
+      "events": [
+        {
+          "id": "sample-slash-attack-window",
+          "frameId": "sample-slash-f4",
+          "endFrameId": "sample-slash-f3",
+          "type": "hitbox",
+          "trigger": "timeline",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "attack-window"
+        },
+        {
+          "id": "sample-slash-blade-trail",
+          "frameId": "sample-slash-f3",
+          "endFrameId": null,
+          "type": "slash",
+          "trigger": "timeline",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "blade-trail"
+        },
+        {
+          "id": "sample-slash-swing",
+          "frameId": "sample-slash-f3",
+          "endFrameId": null,
+          "type": "sound",
+          "trigger": "timeline",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "swing"
+        },
+        {
+          "id": "sample-slash-contact",
+          "frameId": "sample-slash-f4",
+          "endFrameId": "sample-slash-f3",
+          "type": "spark",
+          "trigger": "hit",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "contact"
+        },
+        {
+          "id": "sample-slash-impact",
+          "frameId": "sample-slash-f4",
+          "endFrameId": "sample-slash-f3",
+          "type": "sound",
+          "trigger": "hit",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "impact"
+        },
+        {
+          "id": "sample-slash-hitstop",
+          "frameId": "sample-slash-f4",
+          "endFrameId": "sample-slash-f3",
+          "type": "hitstop",
+          "trigger": "hit",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 45,
+          "name": "hitstop"
+        }
+      ],
+      "settings": {
+        "damage": 14,
+        "knockback": 24,
+        "hitstop": 45,
+        "cancelAt": 0.74,
+        "bufferMs": 150
+      },
+      "baseline": null
+    },
+    {
+      "id": "sample-heavy",
+      "name": "蓄力重斩 · 强命中",
+      "kind": "skill",
+      "frames": [
+        {
+          "id": "sample-heavy-f0",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 160,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "phase": "windup",
+          "label": "1",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-heavy-f1",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 192,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 200,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": -3,
+            "y": 0
+          },
+          "phase": "windup",
+          "label": "2",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-heavy-f2",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 384,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 100,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "phase": "windup",
+          "label": "3",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-heavy-f3",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 576,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 40,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 16,
+            "y": 0
+          },
+          "phase": "strike",
+          "label": "4",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-heavy-f4",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 768,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 65,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 14,
+            "y": 0
+          },
+          "phase": "strike",
+          "label": "5",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-heavy-f5",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 960,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 110,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 7,
+            "y": 0
+          },
+          "phase": "recover",
+          "label": "6",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-heavy-f6",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 1152,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 170,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "phase": "recover",
+          "label": "7",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        },
+        {
+          "id": "sample-heavy-f7",
+          "assetId": "sample-sheet",
+          "rect": {
+            "x": 1344,
+            "y": 0,
+            "w": 192,
+            "h": 192
+          },
+          "duration": 100,
+          "origin": {
+            "x": 0.5,
+            "y": 0.9
+          },
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "phase": "ready",
+          "label": "8",
+          "note": "",
+          "annotations": [],
+          "revisions": []
+        }
+      ],
+      "events": [
+        {
+          "id": "sample-heavy-attack-window",
+          "frameId": "sample-heavy-f3",
+          "endFrameId": "sample-heavy-f4",
+          "type": "hitbox",
+          "trigger": "timeline",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "attack-window"
+        },
+        {
+          "id": "sample-heavy-blade-trail",
+          "frameId": "sample-heavy-f3",
+          "endFrameId": "sample-heavy-f4",
+          "type": "slash",
+          "trigger": "timeline",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "blade-trail"
+        },
+        {
+          "id": "sample-heavy-swing",
+          "frameId": "sample-heavy-f3",
+          "endFrameId": "sample-heavy-f4",
+          "type": "sound",
+          "trigger": "timeline",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "swing"
+        },
+        {
+          "id": "sample-heavy-contact",
+          "frameId": "sample-heavy-f3",
+          "endFrameId": "sample-heavy-f4",
+          "type": "spark",
+          "trigger": "hit",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "contact"
+        },
+        {
+          "id": "sample-heavy-impact",
+          "frameId": "sample-heavy-f3",
+          "endFrameId": "sample-heavy-f4",
+          "type": "sound",
+          "trigger": "hit",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 40,
+          "name": "impact"
+        },
+        {
+          "id": "sample-heavy-hitstop",
+          "frameId": "sample-heavy-f3",
+          "endFrameId": "sample-heavy-f4",
+          "type": "hitstop",
+          "trigger": "hit",
+          "position": {
+            "x": 0.88,
+            "y": 0.48
+          },
+          "rect": {
+            "x": 0.55,
+            "y": 0.28,
+            "w": 0.45,
+            "h": 0.5
+          },
+          "value": 75,
+          "name": "hitstop"
+        }
+      ],
+      "settings": {
+        "damage": 28,
+        "knockback": 44,
+        "hitstop": 75,
+        "cancelAt": 0.74,
+        "bufferMs": 150
+      },
+      "baseline": null
+    }
+  ],
+  "rig": null,
+  "references": {
+    "front": null,
+    "frontRight": null,
+    "right": null,
+    "backRight": null,
+    "back": null,
+    "backLeft": null,
+    "left": null,
+    "frontLeft": null
+  },
+  "parts": [],
+  "activeClipId": "sample-slash"
+}

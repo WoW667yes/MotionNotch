@@ -1,0 +1,11 @@
+{
+  "name": "forgeframe-offline-studio",
+  "version": "0.1.1-rc.5",
+  "private": true,
+  "description": "MotionNotch: offline sprite timing, combat annotation, bone and parts animation studio",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "license": "MIT"
+}

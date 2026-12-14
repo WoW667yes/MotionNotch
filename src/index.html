@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>动刻 MotionNotch · 动作工坊</title>
+<meta name="description" content="离线动作精灵图编辑、节奏调整、战斗事件、帧批注、骨骼与部件动画工作台。">
+<!-- STYLES -->
+</head>
+<body>
+<div id="app">
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="动刻主页"><span class="brand-mark">动</span><span>动刻 <small>MOTIONNOTCH</small></span></a>
+    <div class="header-divider"></div>
+    <button class="project-name quiet" id="renameProject" title="修改项目名称">游侠 · 动作练习</button>
+    <span class="save-state" id="saveState" role="status">本地工作台</span>
+    <div class="header-actions">
+      <button class="button quiet" id="openProject">打开项目</button>
+      <button class="button" id="saveProject">保存项目</button>
+      <button class="button primary" id="importButton"><span>＋</span> 导入精灵图</button>
+      <button class="button icon-button" id="helpButton" aria-label="使用指南">?</button>
+    </div>
+  </header>
+
+  <div class="workspace-nav">
+    <nav class="workspace-tabs" aria-label="工作区">
+      <button class="workspace-tab active" data-view="clips" aria-selected="true">动作剪辑 <span>01</span></button>
+      <button class="workspace-tab" data-view="rig" aria-selected="false">骨骼工坊 <span>02</span></button>
+      <button class="workspace-tab" data-view="references" aria-selected="false">参考与拆件 <span>03</span></button>
+    </nav>
+    <div class="history-actions">
+      <button class="button quiet small" id="undoButton" title="Ctrl / ⌘ + Z">撤销</button>
+      <button class="button quiet small" id="redoButton" title="Ctrl / ⌘ + Shift + Z">重做</button>
+      <span class="local-badge"><i></i> 本机处理</span>
+    </div>
+  </div>
+
+  <main id="clipWorkspace" class="clip-workspace">
+    <aside class="asset-sidebar">
+      <div class="sidebar-title"><span>动作库</span><span id="clipCount" class="count">0</span></div>
+      <div class="clip-filters" aria-label="筛选动作"><button class="active" data-filter="all">全部</button><button data-filter="normal">普攻</button><button data-filter="skill">技能</button></div>
+      <div id="clipList" class="clip-list"></div>
+      <button class="button full" id="openRecipe">一句话起稿 · 动作节奏</button>
+      <button class="import-card" id="importSidebar"><span>＋</span><b>添加你的动作</b><small>精灵表 · PNG 序列 · WebP</small></button>
+      <div class="sidebar-bottom">
+        <span class="eyebrow">THIS SESSION</span>
+        <div class="session-stat"><span>素材</span><strong id="assetCount">0</strong></div>
+        <button class="button quiet full" id="newEmptyProject">新建空白项目</button>
+        <button class="button quiet full" id="loadDemo">载入示例项目</button>
+      </div>
+    </aside>
+
+    <section class="editor-center">
+      <div class="stage-titlebar">
+        <div><span class="eyebrow">ACTION STUDIO</span><h1 id="clipTitle">动作预览</h1></div>
+        <div class="row"><button class="button small" id="setBaseline">设为对照 A</button><button class="button small" id="compareButton" aria-pressed="false">A/B 对照</button></div>
+      </div>
+      <div class="stage-toolbar">
+        <div class="tool-group" aria-label="画面操作">
+          <button class="tool active" data-tool="select" title="选择与拖动目标">选择</button>
+          <button class="tool" data-tool="rect" title="圈出要修改的区域">画框</button>
+          <button class="tool" data-tool="arrow" title="标注修改方向">箭头</button>
+          <button class="tool" data-tool="pen" title="手绘修改建议">画笔</button>
+          <button class="tool" data-tool="origin" title="点击角色的对齐原点">原点</button>
+          <button class="tool" data-tool="hitbox" title="拖动绘制当前帧的攻击范围">攻击框</button>
+        </div>
+        <div class="view-options">
+          <label><input type="checkbox" id="onionToggle"> 前后帧</label>
+          <label><input type="checkbox" id="hitboxToggle" checked> 判定框</label>
+          <label><input type="checkbox" id="soundToggle"> 声音</label>
+        </div>
+      </div>
+      <div class="stage-shell" id="stageShell">
+        <canvas id="stageCanvas" aria-label="角色动作预览；可以在画面中画框、画箭头或拖动训练目标">你的浏览器需要支持 Canvas。</canvas>
+        <div class="stage-topline"><span id="stageModeLabel">当前版本 B</span><span id="stageFrameLabel" class="mono">FRAME 01 / 12</span></div>
+        <div class="stage-bottomline"><span id="stageHint">空格播放 · 左右方向键逐帧 · 拖动木人改变距离</span><span id="hitReadout">训练目标</span></div>
+        <div class="drop-overlay" id="dropOverlay" hidden>松开以导入精灵图</div>
+      </div>
+      <div class="playback-bar">
+        <div class="transport">
+          <button class="button quiet square" id="previousFrame" aria-label="上一帧">◀</button>
+          <button class="button play-button" id="playButton" aria-label="播放动作">播放</button>
+          <button class="button quiet square" id="nextFrame" aria-label="下一帧">▶</button>
+          <select class="field speed-select" id="playSpeed" aria-label="预览速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+          <label class="compact-check"><input type="checkbox" id="loopToggle"> 循环</label>
+        </div>
+        <span class="time-display mono" id="timeDisplay">000 / 000 ms</span>
+        <div class="row"><label class="compact-check"><input type="checkbox" id="targetToggle" checked> 木人</label><button class="button quiet small" id="resetTarget">复位</button><button class="button small" id="exportButton">导出</button></div>
+      </div>
+
+      <section class="timeline" aria-label="动作时间轴">
+        <div class="timeline-header"><div class="row"><b>姿势时间轴</b><button type="button" class="button quiet small" id="openPhaseEditor">整段节奏</button><span class="muted" id="timelineMeta">每张画面有独立时长</span></div><div class="row"><button class="button quiet small" id="fasterButton">选段 ×0.8</button><button class="button quiet small" id="slowerButton">选段 ×1.25</button><label class="zoom-control">缩放 <input type="range" id="timelineZoom" min=".4" max="2" step=".1" value="1"></label></div></div>
+        <div class="timeline-scroll" id="timelineScroll"><div id="frameTrack" class="frame-track"></div></div>
+        <div id="eventTrack" class="event-track" aria-label="当前动作事件"></div>
+        <div class="timeline-footer"><span><i class="phase-dot windup"></i>蓄势 <i class="phase-dot strike"></i>出刃 <i class="phase-dot recover"></i>收势</span><button type="button" id="openInterrupt" class="button small">打断预演</button><span>拖动重排 · Shift 多选 · 批注跟随画面</span></div>
+      </section>
+    </section>
+
+    <aside class="inspector">
+      <div class="inspector-tabs" aria-label="编辑内容"><button class="active" data-inspector="frame">画面</button><button data-inspector="events">事件</button><button data-inspector="notes">AI 批注</button></div>
+      <div class="inspector-scroll" id="inspectorContent"></div>
+    </aside>
+  </main>
+
+  <section id="rigWorkspace" class="alternate-workspace" hidden></section>
+  <section id="referencesWorkspace" class="alternate-workspace" hidden></section>
+  <footer class="app-footer"><span id="statusText">准备就绪</span><span>动刻 0.1.1 RC5 · 项目可导出备份</span></footer>
+</div>
+
+<input type="file" id="projectFile" accept=".json,.forgeframe" hidden>
+<input type="file" id="imageFiles" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<input type="file" id="revisionFile" accept="image/png,image/jpeg,image/webp" hidden>
+
+<dialog id="interruptDialog" class="dialog interrupt-dialog" aria-labelledby="interruptTitle">
+ <form method="dialog" class="dialog-heading"><div><span class="eyebrow">ACTION CHECK</span><h2 id="interruptTitle">打断预演</h2></div><button class="button quiet" aria-label="关闭">✕</button></form>
+ <div class="stack">
+  <div class="interrupt-grid">
+   <div id="interruptPose" class="interrupt-pose"></div>
+   <div class="interrupt-controls">
+    <div class="interrupt-pair">
+     <label>试一下<select class="field" id="interruptMode"><option value="forced">被强制打断</option><option value="dodge">主动闪避</option></select></label>
+     <label>动作时间 · ms<input id="interruptTime" type="number" min="0" step="any" class="field" inputmode="decimal"></label>
+    </div>
+    <input type="range" aria-label="拖动检查动作时间" id="interruptRange" min="0" step="any">
+    <div id="interruptCaption" class="muted"></div>
+    <div class="interrupt-chips">
+     <button type="button" id="interruptFirst" class="button small">首个攻击框</button>
+     <button type="button" id="interruptThreshold" class="button small">跳到可闪避时刻</button>
+    </div>
+   </div>
+  </div>
+  <output id="interruptResult" aria-live="polite" class="interrupt-result"></output>
+  <div>
+   <div class="interrupt-track" id="interruptTrack" aria-label="原动作事件与打断后的状态"></div>
+   <div class="interrupt-page"><span class="muted" id="interruptPage"></span><button type="button" class="button quiet small" id="interruptPrev">上一页</button><button type="button" class="button quiet small" id="interruptNext">下一页</button></div>
+  </div>
+  <p class="info-note">按空挥检查：先进入所选时刻，再尝试打断。白线是检查点，黄色是攻击框，青色是时间线提示，蓝色要命中才触发。区间不含末端。已发出的效果不会被追回。这里只看动作时间，不模拟实际命中、顿帧等待或连段。</p>
+  <p class="muted">静默定位只移动到这一刻，点「继续」才播放。已开始的攻击框不补判；若想从头播放，先点任一帧卡。动作末尾不能续播。</p>
+  <button type="button" class="button primary" id="interruptSeek">静默定位 · 暂停待续</button>
+  <button type="button" class="button" id="interruptJump">回到编辑器查看这一帧</button>
+ </div>
+</dialog>
+
+<dialog id="phaseDialog" class="dialog export-dialog" aria-labelledby="phaseTitle">
+ <form method="dialog" class="dialog-heading"><div><span class="eyebrow">PHASE TIMING</span><h2 id="phaseTitle">整段节奏</h2></div><button class="button quiet" aria-label="关闭">✕</button></form>
+ <div class="stack">
+ <p>一键调整连续的准备、蓄势、出刃或收势。条宽表示真实毫秒占比；不同位置同名阶段各自编辑。</p>
+ <div id="phaseBar" class="phase-bar" aria-hidden="true"></div>
+ <div class="phase-legend muted"><span><i class="phase-dot ready"></i>准备</span><span><i class="phase-dot windup"></i>蓄势</span><span><i class="phase-dot strike"></i>出刃</span><span><i class="phase-dot recover"></i>收势</span></div>
+ <p id="phaseSummary" aria-live="polite"></p>
+ <label for="phaseList">要调整的阶段</label><select id="phaseList" class="field"></select>
+ <label for="phaseTarget">新整段时长（整数毫秒）</label><input id="phaseTarget" type="number" class="field" min="1" max="3600000" step="1" inputmode="numeric">
+ <p id="phaseHint" class="info-note" aria-live="polite"></p>
+ <button type="button" class="button primary" id="applyPhase">应用该段时长</button>
+ <p class="muted">未选中的阶段保持时长不变；本段按原时长比例分配，至少保留 1 ms/帧。整招总时长和特效时间会随帧时长变化，原图及事件绑定保持不变。可撤销；不会自动重新绘制动作。</p>
+ </div>
+</dialog>
+
+<dialog id="recipeDialog" class="dialog export-dialog" aria-labelledby="recipeTitle">
+ <form method="dialog" class="dialog-heading"><div><span class="eyebrow">LOCAL RECIPE</span><h2 id="recipeTitle">一句话起稿</h2></div><button class="button quiet" aria-label="关闭">✕</button></form>
+ <div class="stack"><p>用当前动作的画面新建一个可编辑的节奏副本，不更改原动作。只调整时间和视觉提示，不生成新图、3D 模型或攻击判定。</p>
+ <label for="recipeInput">动作＋总时长（120–4000 毫秒）＋特效</label>
+ <input class="field" id="recipeInput" type="text" maxlength="64" value="快斩 480毫秒 刀光">
+ <div class="row"><button type="button" class="button small" data-recipe="快斩 480毫秒 刀光">快斩</button><button type="button" class="button small" data-recipe="重击 900毫秒 火花">重击</button><button type="button" class="button small" data-recipe="闪避 360毫秒 无特效">闪避</button></div>
+ <p id="recipeHint" aria-live="polite">支持快斩、重击、闪避；特效选刀光、火花或无特效。</p>
+ <button type="button" class="button primary" id="createRecipe">生成可调副本</button></div>
+</dialog>
+
+<dialog id="importDialog" class="dialog wide-dialog">
+ <form method="dialog" class="dialog-heading"><div><span class="eyebrow">IMPORT MOTION</span><h2>导入你的动作</h2></div><button class="button quiet" aria-label="关闭">✕</button></form>
+ <div class="import-layout">
+  <div class="import-preview-wrap"><canvas id="importCanvas" aria-label="切帧预览"></canvas><span class="muted" id="imageDimensions">选择精灵表或多张图片</span></div>
+  <div class="stack import-controls">
+   <button class="button primary full" id="chooseImages">选择精灵图 / 图片序列</button>
+   <button class="button quiet small" id="useDemoSheet">用当前素材试试切帧</button>
+   <label>动作名称<input class="field" id="importName" value="新动作" maxlength="80"></label>
+   <label>动作类型<select class="field" id="importKind"><option value="normal">普通动作</option><option value="skill">技能动作</option></select></label>
+   <label>导入方式<select class="field" id="sliceMode"><option value="grid">等距精灵表</option><option value="sequence">独立图片序列</option><option value="manual">手动框选画面</option></select></label>
+   <div id="gridOptions" class="form-grid"><label>列数<input class="field" id="sliceCols" type="number" value="4" min="1" max="128"></label><label>行数<input class="field" id="sliceRows" type="number" value="3" min="1" max="128"></label><label>外边距 px<input class="field" id="sliceMargin" type="number" value="0" min="0"></label><label>间距 px<input class="field" id="sliceGap" type="number" value="0" min="0"></label></div>
+   <div id="manualHint" class="hint" hidden>在左侧依次框出每张画面，按框选顺序生成。<button class="button quiet small" id="clearManual" type="button">清空框选</button></div>
+   <label>初始每帧时长 ms<input class="field" id="importDuration" type="number" value="80" min="10" max="5000"></label>
+   <label><input type="checkbox" id="skipEmptyFrames" checked> 略过完全透明的空格</label>
+   <div class="hint">保留完整画布与透明区域；导入后可逐帧调整原点和停留时间。</div>
+   <p id="importError" class="error-text" role="alert"></p>
+   <button class="button primary full" id="confirmImport">创建动作</button>
+  </div>
+ </div>
+</dialog>
+
+<dialog id="exportDialog" class="dialog export-dialog">
+ <form method="dialog" class="dialog-heading"><div><span class="eyebrow">TAKE IT FURTHER</span><h2>导出工作成果</h2></div><button class="button quiet" aria-label="关闭">✕</button></form>
+ <div class="export-options">
+  <button class="export-option" id="exportRuntime"><b>Godot 动作数据</b><span>嵌入素材、逐帧时长和战斗事件 · JSON</span><strong>↗</strong></button>
+  <button class="export-option" id="exportAtlas"><b>当前动作精灵表</b><span>真实 PNG 图集 ＋ 时长与原点数据 · ZIP</span><strong>↗</strong></button>
+  <button class="export-option" id="exportAI"><b>当前帧 AI 修改包</b><span>原图、批注、蒙版、前后帧、修改要求 · ZIP</span><strong>↗</strong></button>
+  <button class="export-option" id="exportCurrentFrame"><b>当前画面 PNG</b><span>裁出当前姿势，保留透明背景</span><strong>↗</strong></button>
+ </div>
+</dialog>
+
+<dialog id="helpDialog" class="dialog help-dialog">
+ <form method="dialog" class="dialog-heading"><div><span class="eyebrow">START HERE</span><h2>先把一刀调顺</h2></div><button class="button quiet" aria-label="关闭">✕</button></form>
+ <div class="help-body">
+  <ol><li><b>导入素材。</b>支持规则精灵表、独立图片序列和手动框选。先用示例动作熟悉操作也可以。</li><li><b>调时间。</b>点选画面，在右侧改停留时长；Shift 多选后用“选段”按钮一起快放或慢放。拖动卡片可重排。</li><li><b>加事件。</b>用“攻击框”在角色画面拖出判定范围；事件面板里加刀光、火花、声音、命中停顿。命中事件只有打到木人才触发。</li><li><b>给 AI 指位置。</b>画框、箭头或画笔标注，写下修改要求，导出 AI 修改包。收到修改图片后用“导入修改版”替换当前画面，时长和事件继续保留。</li><li><b>摆骨骼。</b>在骨骼工坊拖动关节、保存关键帧。上传或从参考图裁出部件，绑定骨骼，最后烘焙为新的动作精灵表。</li><li><b>保存与试玩。</b>“保存项目”会下载包含素材的完整项目；Godot 工程可以打开“Godot 动作数据”进行实际碰撞试玩。</li></ol>
+  <h3>关于骨骼与多视角</h3><p>骨骼插值移动已有部件，不会生成新的遮挡面。参考区支持 8 个方向的图片、裁剪拆件和多视角生成任务导出；没有提供的方向会明确留空。当前 AI 修改采用“导出任务 → 导入结果”，没有暗中调用付费模型。</p>
+  <h3>本地保存</h3><p>浏览器会尝试自动保存当前项目。浏览器清理数据或更换浏览器后可能无法恢复，请定期点击“保存项目”。源图片与批注不会上传到服务器。</p>
+  <div class="shortcut-grid"><span><kbd>Space</kbd> 播放 / 暂停</span><span><kbd>← →</kbd> 逐帧</span><span><kbd>Ctrl Z</kbd> 撤销</span><span><kbd>Ctrl S</kbd> 保存项目</span></div>
+ </div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<!-- SCRIPTS -->
+</body>
+</html>

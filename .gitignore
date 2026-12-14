@@ -1,0 +1,20 @@
+# Build outputs and editor state
+.godot/
+*.gd.uid
+dist/
+deliverables/
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
+*.log
+*.tmp
+*.zip
+*.patch
+*.bak
+.DS_Store
+# Full project files include embedded artwork. Keep only the two documented examples.
+*.forgeframe.json
+!godot/example.forgeframe.json
+!examples/reordered.forgeframe.json
