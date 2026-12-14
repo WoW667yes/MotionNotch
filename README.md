@@ -40,7 +40,7 @@
 - **调试**：对照 A/B 姿势、开关前后帧、画判定框、检查打断与取消时间、静默定位后继续预览。
 - **创作**：导入精灵表或图片序列，调整原点与位移，绑定二维骨架部件并烘焙，导出透明图集、批注任务包或 Godot 数据。没有内置在线生图、三维建模或自动分件。
 
-[新手指南](QUICKSTART.zh-CN.txt) · [来源和依赖](PROVENANCE.md) · [反馈模板](.github/ISSUE_TEMPLATE/feedback.md)
+[中文上手](QUICKSTART.zh-CN.txt) · [English quick start](QUICKSTART.en.txt) · [来源和依赖](PROVENANCE.md) · [反馈模板](.github/ISSUE_TEMPLATE/feedback.md)
 
 ## 本地复现
 
