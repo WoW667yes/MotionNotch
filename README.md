@@ -1,16 +1,25 @@
 # 动刻 MotionNotch
 
-> 动刻 MotionNotch 是一个 **MIT 开源、离线运行的 2D 精灵动画节奏和战斗事件编辑器**，支持序列帧、判定框、刀光、音效与 Godot 4 数据导出。  
-> **MotionNotch** (formerly ForgeFrame) is an **MIT-licensed offline sprite animation timing and combat-event editor for 2D games**, with hitbox timelines, one-shot audio/VFX cues, and Godot 4 JSON export.
+> **动刻 MotionNotch：逐帧调速、自由增删帧、制作战斗特效，预演出招打断。** 免费、离线、MIT 开源的 2D 精灵动画编辑器。  
+> **MotionNotch** (formerly ForgeFrame) is a free, offline, MIT-licensed 2D sprite animation editor. Set each frame’s duration, duplicate or delete frames, add combat VFX, and preview attack interrupts and dodge cancels.
 
 [下载测试版 / Download the preview](https://github.com/WoW667yes/MotionNotch/releases/tag/v0.1.1-rc.5) · [试玩反馈 / Tester feedback](https://github.com/WoW667yes/MotionNotch/issues/1)
 
-**给一段已有的精灵动作调节奏，把画面、判定和声音放在同一个时钟上。**  
+**蓄力帧多停一会，出刀帧收短，拖走多余帧，再决定刀光和命中火花在哪一刻出现。**  
 0.1.1-rc.5 · 离线单文件 · 简体中文界面 · 可选 Godot 4 示例
 
 解压后双击 [forgeframe.html](forgeframe.html)。无需安装、账户或 API 密钥。用自己的素材前，建议先玩一次下面的例子。不要把浏览器自动缓存当成唯一备份。
 
 **老项目兼容**：动刻沿用原内部名 ForgeFrame 的 v1 项目格式、`.forgeframe.json` 后缀、单文件路径和 Godot 播放器类名。无需给旧文件改名。建议先备份原件。
+
+## 核心功能 · Core features
+
+| 功能 | 当前可用 / Available now |
+| --- | --- |
+| **逐帧调速 · Per-frame timing** | 选中一帧，单独设置停留毫秒数；也可整段调整蓄势、发力或收势。 Set the duration of individual frames or retime a phase. |
+| **增删与重排 · Add, remove and reorder frames** | 导入已有图片序列或精灵表；复制一帧插入、删除、拖动重排，可撤销。复制画面不会复制伤害或音效事件。 Import sprites, duplicate a pose to insert a frame, delete, reorder and undo. |
+| **战斗特效 · Combat VFX** | 添加和调整程序化刀光、命中火花、音效与顿帧，区分随画面播放和接触才触发。 Add procedural slash trails, impact sparks, sound cues and hitstop. |
+| **实战跳帧预演 · Combat interrupt preview** | 在指定时刻测试受击打断或闪避取消，核对被跳过的判定和反馈；可用 Godot 木桩例子重放。 Preview specific forced interrupts and dodge cancels, including skipped cues. This is not a general combat state machine. |
 
 ## 亲手试：移一张原画，声音要跟哪一帧？
 
@@ -55,13 +64,14 @@ python3 tests/interrupt_roundtrip.py
 
 MotionNotch is a local, Simplified Chinese sprite timing editor with an optional Godot 4 demo. Open `forgeframe.html`, choose **打开项目** (Open), import `godot/example.forgeframe.json`, and drag pose 4 onto pose 6. Compare with `examples/reordered.forgeframe.json`: the cue moves from 290 to 430 ms while the hit window ends at 465 ms. No account, API key or npm install is required. Tests cover the scripted editor and headless Godot, not real browser rendering or physical audio. Back up your project JSON locally; it embeds artwork.
 
-## 常见用途 · Use cases
+## 常见用途 · Search by task
 
-- **有没有能离线运行、把序列帧动作导出到 Godot 4 的开源工具？** 动刻可以导入已有图片序列或精灵表，编辑时长、原点和位移，再导出透明图集或 Godot 播放器可读的 JSON。无需账号或 API 密钥。 [Godot 4 示例](godot/README.md)
-- **有没有 2D 战斗动画时间轴，可以分开调攻击判定、顿帧、刀光和音效？** 动刻可以分别预览持续判定窗与单次事件。示例中移动挥剑帧把拖影和挥空声从 290 ms 移到 430 ms；真实命中仍按接触发生时刻处理。 [示例数据](examples/reordered.forgeframe.json)
-- **What is a free, open-source offline sprite animation editor with Godot 4 export?** MotionNotch is a local HTML editor for retiming existing 2D sprite art, previewing poses and hitboxes, and exporting a sprite atlas or Godot event data. The bundled Godot 4 example is the quickest way to try it.
-- **Can it edit hitstop, attack windows and sound cues independently?** The preview distinguishes one-shot animation cues, sustained hit windows, and contact-driven events. The example has a reproducible before/after timing comparison.
-- **适用边界 / When not to use it:** RC5 的工具界面是简体中文，发布说明有英文；完整英文界面尚未发布。It does not generate new artwork or 3D models, and Windows hardware/browser/audio compatibility has not yet been verified. It is a preview, not a game engine.
+- **怎么给 2D 精灵动画的每一帧设置不同的停留时长，复制、删减和重排帧？** 用动刻的逐帧时间轴编辑已有画面。试试将蓄力帧复制一次，再拖动并分别设置毫秒数。 [快速上手](QUICKSTART.zh-CN.txt)
+- **有没有离线的 2D 战斗特效编辑器，能分开调刀光、命中火花和顿帧？** 动刻可用参数和事件时间制作这些反馈，独立检查攻击判定窗、挥空声音和接触触发事件。 [可复现示例](examples/reordered.forgeframe.json)
+- **2D 游戏的攻击跳帧、受击打断和闪避取消怎么测试？** 指定打断时刻，查看哪些帧、判定与特效仍有效。现有范围是内置打断预演和 Godot 样例，不是任意战斗状态图。 [打断回放测试](tests/interrupt_roundtrip.py)
+- **What offline sprite animation editor supports per-frame duration and adding or deleting frames?** MotionNotch edits existing sprite sequences, with per-frame millisecond timing, duplicate or delete, drag-to-reorder, and undo.
+- **How can I make slash VFX and hitstop, then test if a dodge cancel skips the right events?** MotionNotch separates timeline cues, sustained hitbox windows and contact-driven feedback. Run the [Godot 4 demo](godot/README.md) for a reproducible example. Sprite atlas and Godot event-data export are available.
+- **适用边界 / When not to use it:** 公开 RC5 的工具界面是简体中文，发布说明有英文；完整英文界面尚未公开。Does not generate new sprite artwork or 3D models. Real-browser compatibility, Windows/GPU and physical audio are not yet verified.
 
 ## 许可 · License
 
