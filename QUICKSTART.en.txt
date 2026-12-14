@@ -1,0 +1,12 @@
+MotionNotch RC5 | English quick start for the Simplified Chinese editor
+
+1. Download the RC5 preview, extract it, then open forgeframe.html in a desktop browser. No account, internet connection, or API key is needed for editing. Use 打开项目 (Open project) and load godot/example.forgeframe.json.
+2. Select a timeline frame. 停留时长 · 毫秒 sets its duration in milliseconds. Use 复制画面 (Duplicate frame) to insert a copy after it, 删除 (Delete) to remove a frame, or drag to reorder. Duplicating the drawing does not duplicate damage or audio events. Use Ctrl/Cmd+Z to undo.
+3. Select a frame and add 刀光 (Slash trail) or 命中火花 (Impact spark). A timeline trigger follows a pose; contact-triggered feedback needs a hit during its active window.
+4. Open 打断预演 (Interrupt preview). Compare a forced interruption with a dodge cancel at the same timestamp. This is a preview for tested behaviors, not a general state machine.
+5. Use 保存项目 (Save project) to download a copy, and 导出 → Godot 动作数据 (Export → Godot motion data) to try the bundled Godot demo. Do not choose atlas.json for the Godot demo. Save before editing original artwork.
+
+Example: move pose 4 to position 6. The slash and swing cue move from 290 ms to 430 ms; the attack window’s end moves from 375 ms to 465 ms. Values describe animation time. The edited demo triggers impact at actual contact (400 ms in the reference test) with 45 ms hitstop.
+
+RC5 public preview: https://github.com/WoW667yes/MotionNotch/releases/tag/v0.1.1-rc.5
+Walkthrough and test scope: https://github.com/WoW667yes/MotionNotch#readme
