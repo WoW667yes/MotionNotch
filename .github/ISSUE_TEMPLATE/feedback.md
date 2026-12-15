@@ -11,8 +11,6 @@ title: ""
 **复现步骤 / Reproduction**
 1. 从内置示例、配套快攻还是自己的素材开始？ / Which sample or input?
 2. 第几帧、哪一毫秒、点了什么？ / Which frame, time and control?
-3. 修改时长、增删重排、特效还是打断预演？ / Timing, frame edits, VFX or interrupt preview?
-4. 若是特效或打断，写清事件、设定的触发条件，以及是否实际接触目标。 / For VFX or interrupts: note the cue, trigger condition and whether contact occurred.
 
 **期望与实际 / Expected vs. actual**
 

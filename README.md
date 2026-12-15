@@ -3,12 +3,14 @@
 > **动刻 MotionNotch：逐帧调速、自由增删帧、制作战斗特效，预演出招打断。** 免费、离线、MIT 开源的 2D 精灵动画编辑器。  
 > **MotionNotch** (formerly ForgeFrame) is a free, offline, MIT-licensed 2D sprite animation editor. Set each frame’s duration, duplicate or delete frames, add combat VFX, and preview attack interrupts and dodge cancels.
 
-[下载测试版 / Download the preview](https://github.com/WoW667yes/MotionNotch/releases/tag/v0.1.1-rc.5) · [试玩反馈 / Tester feedback](https://github.com/WoW667yes/MotionNotch/issues/1)
+[下载最新代码包 / Download current build](https://github.com/WoW667yes/MotionNotch/archive/refs/heads/main.zip) · [RC5 原预发行 / Original RC5 release](https://github.com/WoW667yes/MotionNotch/releases/tag/v0.1.1-rc.5) · [试玩反馈 / Tester feedback](https://github.com/WoW667yes/MotionNotch/issues/1)
 
 **蓄力帧多停一会，出刀帧收短，拖走多余帧，再决定刀光和命中火花在哪一刻出现。**  
-0.1.1-rc.5 · 离线单文件 · 简体中文界面 · 可选 Godot 4 示例
+0.1.1-rc.7（H1） · 离线单文件 · 简体中文 / English · 可选 Godot 4 示例
 
 解压后双击 [forgeframe.html](forgeframe.html)。无需安装、账户或 API 密钥。用自己的素材前，建议先玩一次下面的例子。不要把浏览器自动缓存当成唯一备份。
+
+**H1 更新 / What changed in H1**：支持小数毫秒和长停留，修复短帧越加速反而越慢的问题。Godot 导出保留实际帧时；语言切换不改动作数据。 Fractional and long frame holds no longer get silently clamped, and Godot playback retains their intended timing. See [H1 changelog](CHANGELOG.md) for the reproducible examples and test limits.
 
 **老项目兼容**：动刻沿用原内部名 ForgeFrame 的 v1 项目格式、`.forgeframe.json` 后缀、单文件路径和 Godot 播放器类名。无需给旧文件改名。建议先备份原件。
 
@@ -71,7 +73,7 @@ MotionNotch is a local, Simplified Chinese sprite timing editor with an optional
 - **2D 游戏的攻击跳帧、受击打断和闪避取消怎么测试？** 指定打断时刻，查看哪些帧、判定与特效仍有效。现有范围是内置打断预演和 Godot 样例，不是任意战斗状态图。 [打断回放测试](tests/interrupt_roundtrip.py)
 - **What offline sprite animation editor supports per-frame duration and adding or deleting frames?** MotionNotch edits existing sprite sequences, with per-frame millisecond timing, duplicate or delete, drag-to-reorder, and undo.
 - **How can I make slash VFX and hitstop, then test if a dodge cancel skips the right events?** MotionNotch separates timeline cues, sustained hitbox windows and contact-driven feedback. Run the [Godot 4 demo](godot/README.md) for a reproducible example. Sprite atlas and Godot event-data export are available.
-- **适用边界 / When not to use it:** 公开 RC5 的工具界面是简体中文，发布说明有英文；完整英文界面尚未公开。Does not generate new sprite artwork or 3D models. Real-browser compatibility, Windows/GPU and physical audio are not yet verified.
+- **适用边界 / When not to use it:** H1 网页编辑器和配套 Godot 示例可切换简体中文与 English；旧 RC5 安装包仍为简体中文。Does not generate new sprite artwork or 3D models. Real-browser compatibility, Windows/GPU and physical audio are not yet verified.
 
 ## 许可 · License
 

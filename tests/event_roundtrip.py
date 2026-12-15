@@ -1,6 +1,6 @@
 """Authored event track: packaged HTML open/edit/save/reopen, real Godot 4 replay."""
 from pathlib import Path
-import os, shutil, subprocess, tempfile, hashlib
+import os, shutil, subprocess, tempfile, hashlib, sys
 root=Path(__file__).resolve().parents[1]
 engine=os.environ.get('GODOT_BIN') or shutil.which('godot') or shutil.which('godot4')
 if not engine:
@@ -78,7 +78,16 @@ with tempfile.TemporaryDirectory(prefix="forgeframe-anchor-") as d:
     temp=Path(d);game=temp/'game'
     shutil.copytree(root/'godot',game,ignore=shutil.ignore_patterns('.godot'))
     target=game/'handoff.json'
-    subprocess.run(['node','tests/event_handoff.cjs',str(target)],cwd=root,check=True,timeout=25)
+    if len(sys.argv) == 1:
+        subprocess.run(['node','tests/event_handoff.cjs',str(target)],cwd=root,check=True,timeout=25)
+    elif len(sys.argv) == 3 and sys.argv[1] == '--check-export':
+        # Only replay a byte-identical copy of the known, versioned demo.
+        content = Path(sys.argv[2]).read_bytes()
+        if content != (root/'examples/reordered.forgeframe.json').read_bytes():
+            raise SystemExit("Unexpected export; the project was not replayed")
+        target.write_bytes(content)
+    else:
+        raise SystemExit("Usage: python3 tests/event_roundtrip.py [--check-export demo.json]")
     print('export SHA256',hashlib.sha256(target.read_bytes()).hexdigest())
     (game/'verify.gd').write_text(verify,encoding='utf-8')
     env={**os.environ,**{f'XDG_{name}_HOME':str(temp/name.lower()) for name in ['DATA','CACHE','CONFIG']}}

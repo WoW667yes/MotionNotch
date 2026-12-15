@@ -1,5 +1,6 @@
 (function (root) {
   'use strict';
+  const t = (root.MNLocale || require('./i18n.js')).t;
 
   const FORMAT = 'forgeframe.project';
   const VERSION = 1;
@@ -42,7 +43,7 @@
 
   function newProject() {
     return {
-      format: FORMAT, version: VERSION, id: uid('project'), name: '我的动作项目',
+      format: FORMAT, version: VERSION, id: uid('project'), name: t('project.default'),
       assets: {}, clips: [], rig: null, references: Object.fromEntries(VIEW_KEYS.map(key => [key, null])),
       parts: [], activeClipId: null
     };
@@ -50,10 +51,10 @@
 
   function makeFrame(assetId, rect, options = {}) {
     if (!rect || !finite(rect.x) || !finite(rect.y) || !finite(rect.w) || !finite(rect.h) || rect.x < 0 || rect.y < 0 || rect.w <= 0 || rect.h <= 0) {
-      throw new TypeError('切帧区域必须是有效的正尺寸矩形。');
+      throw new TypeError(t('error.sliceRect'));
     }
     const ms = options.duration === undefined ? 80 : options.duration;
-    if (!finite(ms) || ms <= 0 || ms > LIMITS.duration) throw new RangeError('帧时长必须大于 0，且不超过 60000 毫秒。');
+    if (!finite(ms) || ms <= 0 || ms > LIMITS.duration) throw new RangeError(t('error.frameTime'));
     return {
       id: options.id || uid('frame'), assetId, rect: { x: rect.x, y: rect.y, w: rect.w, h: rect.h }, duration: ms,
       origin: clone(options.origin || { x: 0.5, y: 0.9 }), offset: clone(options.offset || { x: 0, y: 0 }),
@@ -66,7 +67,7 @@
 
   function makeClip(name, frames, kind = 'normal') {
     return {
-      id: uid('clip'), name: String(name || '新动作'), kind: ['normal', 'skill', 'baked'].includes(kind) ? kind : 'normal',
+      id: uid('clip'), name: String(name || t('clip.new')), kind: ['normal', 'skill', 'baked'].includes(kind) ? kind : 'normal',
       frames: clone(frames || []), events: [], settings: { ...SETTINGS }, baseline: null
     };
   }
@@ -74,18 +75,25 @@
   // Local visual timing recipes; no generator, network service, or third-party art.
   // Frame allocation preserves the source order. Keep user artwork and the source clip untouched.
   function recipeClip(source, instruction) {
-    const m = /^(快斩|重击|闪避)\s*(\d{2,4})\s*(毫秒|ms)\s*(无特效|刀光|火花)$/iu.exec(String(instruction || '').trim());
-    if (!m) throw new Error('格式：快斩 / 重击 / 闪避 + 总时长（毫秒）+ 刀光 / 火花 / 无特效，例如「快斩 480毫秒 刀光」。');
-    const [, action, value, , effect] = m, ms = Number(value);
+    // Input grammar is independent of the current interface language.
+    const text = String(instruction || '').trim();
+    const m = /^(快斩|重击|闪避)\s*(\d{2,4})\s*(?:毫秒|ms)\s*(无特效|刀光|火花)$/iu.exec(text)
+      || /^(quick\s+slash|heavy\s+strike|dodge)\s+(\d{2,4})\s*ms\s+(none|trail|spark)$/iu.exec(text);
+    if (!m) throw new Error(t('error.recipe'));
+    const action = ({快斩:'quick',重击:'heavy',闪避:'dodge',quickslash:'quick',heavystrike:'heavy',dodge:'dodge'})[m[1].toLowerCase().replace(/\s+/g,'')];
+    const effect = ({无特效:'none',刀光:'trail',火花:'spark',none:'none',trail:'trail',spark:'spark'})[m[3].toLowerCase()];
+    const ms = Number(m[2]);
+    const motion = t({quick:'recipe.quick',heavy:'recipe.heavy',dodge:'recipe.dodge'}[action]);
+    const cue = t({none:'recipe.none',trail:'event.trail',spark:'recipe.spark'}[effect]);
     const frames = source && source.frames, n = frames && frames.length;
-    if (!Number.isInteger(n) || n < 3 || n > LIMITS.framesPerClip) throw new Error('先选择至少有 3 帧的动作，或载入内置示例。');
-    if (ms < 120 || ms > 4000 || ms < n) throw new Error('总时长须为 120–4000 毫秒，且每帧至少 1 毫秒。');
-    const split = action === '重击' ? [.48, .66] : action === '闪避' ? [.18, .64] : [.28, .48];
+    if (!Number.isInteger(n) || n < 3 || n > LIMITS.framesPerClip) throw new Error(t('error.recipeClip'));
+    if (ms < 120 || ms > 4000 || ms < n) throw new Error(t('error.recipeDuration'));
+    const split = action === 'heavy' ? [.48, .66] : action === 'dodge' ? [.18, .64] : [.28, .48];
     const first = clamp(Math.round(n * split[0]), 1, n - 2);
     const last = clamp(Math.round(n * split[1]), first + 1, n - 1);
-    const weights = action === '重击' ? [.55, .11, .34] : action === '闪避' ? [.15, .35, .50] : [.34, .13, .53];
+    const weights = action === 'heavy' ? [.55, .11, .34] : action === 'dodge' ? [.15, .35, .50] : [.34, .13, .53];
     const sizes = [first, last-first, n-last];
-    const c = makeClip(action + ' · ' + ms + 'ms · ' + effect, frames, 'skill');
+    const c = makeClip(motion + ' · ' + ms + 'ms · ' + cue, frames, 'skill');
     const phases = ['windup', 'strike', 'recover'];
     // Cumulative rounding gives a stable integer-ms timeline with exactly the requested endpoint.
     let allocated = 0;
@@ -99,8 +107,8 @@
     });
     // Purely visual preset: no inferred hitbox, combat values, or inherited timeline/old hit triggers.
     Object.assign(c.settings,{damage:0,knockback:0,hitstop:0});
-    if (effect !== '无特效') c.events.push({id:uid('event'),type:effect==='刀光'?'slash':'spark',frameId:c.frames[first].id,endFrameId:null,
-      trigger:'timeline',position:{x:.68,y:.48},rect:{x:0,y:0,w:1,h:1},value:action==='重击'?95:65,name:effect+'（可调）'});
+    if (effect !== 'none') c.events.push({id:uid('event'),type:effect==='trail'?'slash':'spark',frameId:c.frames[first].id,endFrameId:null,
+      trigger:'timeline',position:{x:.68,y:.48},rect:{x:0,y:0,w:1,h:1},value:action==='heavy'?95:65,name:cue+t('recipe.adjustable')});
     return c;
   }
 
@@ -166,26 +174,26 @@
   // fabricated: a hit-only event is a possibility, never a confirmed contact.
   function inspectInterrupt(clip, timeMs, mode) {
     if (!clip || !Array.isArray(clip.frames) || !clip.frames.length ||
-        !['dodge','forced'].includes(mode)) throw new Error('请选择有效动作和打断方式。');
+        !['dodge','forced'].includes(mode)) throw new Error(t('error.interrupt'));
     const ranges=new Map();
     let total=0;
     for (const f of clip.frames) {
       const end=total+f.duration;
       if (!f.id || ranges.has(f.id) || !finite(f.duration) || !(end>total) || !finite(end))
-        throw new Error('画面编号或时长无效。');
+        throw new Error(t('error.numberOrTime'));
       ranges.set(f.id,{start:total,end});
       total=end;
     }
     const ratio=clip.settings?.cancelAt ?? SETTINGS.cancelAt;
-    if (!finite(ratio) || ratio<0 || ratio>1) throw new Error('取消位置需在 0% 到 100% 之间。');
-    if (!finite(timeMs) || timeMs<0 || timeMs>total) throw new Error('请输入动作范围内的毫秒数。');
+    if (!finite(ratio) || ratio<0 || ratio>1) throw new Error(t('error.cancelPoint'));
+    if (!finite(timeMs) || timeMs<0 || timeMs>total) throw new Error(t('error.outOfRange'));
     const threshold=total*ratio;
     const decision=timeMs===total?'finished':mode==='forced'||timeMs>=threshold?'stopped':'denied';
     const stopped=decision==='stopped';
     let beforeBoxes=0;
     const rows=(clip.events||[]).map(e=>{
       const first=ranges.get(e.frameId), last=ranges.get(e.endFrameId??e.frameId);
-      if (!first || !last || first.start>last.start) throw new Error('事件未正确绑定到画面。');
+      if (!first || !last || first.start>last.start) throw new Error(t('error.binding'));
       const {start}=first,{end}=last;
       const kind=eventKind(e);
       let status;
@@ -254,8 +262,10 @@
     return true;
   }
 
+  // Compatibility helper for existing scripts with the old 10..5000 ms clamp.
+  // Editor controls use planHolds instead: imported v1 holds can be outside it.
   function retime(clip, frameIds, factor) {
-    if (!finite(factor) || factor <= 0) throw new RangeError('时长倍率必须大于 0。');
+    if (!finite(factor) || factor <= 0) throw new RangeError(t('error.scale'));
     const ids = frameIds == null ? null : new Set(frameIds);
     let changed = 0;
     for (const frame of clip.frames || []) {
@@ -264,6 +274,38 @@
       if (next !== frame.duration) { frame.duration = next; changed++; }
     }
     return changed;
+  }
+
+  // A positive frame also needs a distinct end on the running clip clock.
+  // Validate the proposed durations in playback order before touching undo or state.
+  function checkHolds(durations) {
+    let elapsed=0;
+    for (const ms of durations) {
+      if (!finite(ms) || ms<=0 || ms>LIMITS.duration) throw new RangeError(t('error.frameTime'));
+      const end=elapsed+ms;
+      if (end<=elapsed) throw new RangeError(t('error.holdPrecision'));
+      if (end>LIMITS.clipDuration) throw new RangeError(t('error.longest'));
+      elapsed=end;
+    }
+    return elapsed;
+  }
+
+  function planHolds(clip, frameIds, edit) {
+    const ids=new Set(frameIds), changes=new Map();
+    const scale=own(edit,'factor');
+    if (scale===own(edit,'durationMs') || (scale&&(!finite(edit.factor)||edit.factor<=0)))
+      throw new RangeError(t('error.scale'));
+    if (!ids.size) throw new Error(t('error.selectFrame'));
+    const holds=clip.frames.map(f=>{
+      if (!ids.delete(f.id)) return f.duration;
+      // Limit binary multiplication noise, not the user's typed precision.
+      const ms=scale ? Number((f.duration*edit.factor).toPrecision(15)) : edit.durationMs;
+      if (ms!==f.duration) changes.set(f.id,ms);
+      return ms;
+    });
+    if (ids.size) throw new Error(t('error.selectFrame'));
+    checkHolds(holds);
+    return changes;
   }
 
   // Derive contiguous runs, not a global bag of equally labelled poses.
@@ -289,25 +331,25 @@
   // An over-cap request is refused, not silently shortened or spread into another phase.
   function planPhaseDuration(clip, firstId, lastId, targetMs) {
     if (!Number.isSafeInteger(targetMs) || targetMs < 1 || targetMs > LIMITS.clipDuration)
-      throw new Error('整段时长须为正整数毫秒（最多 3600000）。');
+      throw new Error(t('error.duration'));
     const run = phaseRuns(clip).find(r => r.firstId === firstId && r.lastId === lastId);
-    if (!run) throw new Error('动作阶段已改变，请重新打开整段节奏。');
-    if (!finite(run.durationMs) || run.durationMs <= 0) throw new Error('原阶段时长无效。');
+    if (!run) throw new Error(t('error.phaseChanged'));
+    if (!finite(run.durationMs) || run.durationMs <= 0) throw new Error(t('error.phaseTime'));
     if (targetMs === run.durationMs) return [];
-    if (targetMs < run.count) throw new Error('该段共有 '+run.count+' 帧，修改后每帧至少保留 1 毫秒。');
+    if (targetMs < run.count) throw new Error(t('error.minRun',run.count));
     const frames = clip.frames.slice(run.fromIndex, run.toIndex+1);
     const budget = targetMs - run.count;
     let allocated = 0, weight = 0;
     const updates = frames.map((f,i) => {
-      if (!finite(f.duration)||f.duration<=0||f.duration>LIMITS.duration) throw new Error('原帧时长无效。');
+      if (!finite(f.duration)||f.duration<=0||f.duration>LIMITS.duration) throw new Error(t('error.sourceFrame'));
       weight += f.duration;
       const end = i === frames.length-1 ? budget : clamp(Math.round(budget*(weight/run.durationMs)),allocated,budget);
       const durationMs = 1+end-allocated; allocated=end;
-      if (durationMs>LIMITS.duration) throw new Error('按原比例分配将使单帧超过 60000 毫秒；请使用较短目标。');
+      if (durationMs>LIMITS.duration) throw new Error(t('error.phaseLong'));
       return {frameId:f.id,durationMs};
     });
     const next = clip.frames.reduce((sum,f,i)=>sum+(i>=run.fromIndex&&i<=run.toIndex?updates[i-run.fromIndex].durationMs:f.duration),0);
-    if (!finite(next)||next>LIMITS.clipDuration) throw new Error('修改后整个动作超过一小时。');
+    if (!finite(next)||next>LIMITS.clipDuration) throw new Error(t('error.longest'));
     return updates;
   }
 
@@ -349,29 +391,29 @@
 
   function validateProject(raw) {
     const errors = [];
-    const err = (path, message) => { if (errors.length < 80) errors.push(path + '：' + message); };
+    const err = (path, message) => { if (errors.length < 80) errors.push(path + t('validate.colon') + message); };
     const budget = { nodes: 0, points: 0, annotations: 0, frames: 0, chars: 0, text: 0, events: 0, revisions: 0 };
-    const checkObj = (value, path) => { if (!plain(value)) { err(path, '必须是普通数据对象，不能包含原型键或访问器'); return false; } return true; };
+    const checkObj = (value, path) => { if (!plain(value)) { err(path, t('validate.object')); return false; } return true; };
     const text = (value, path, fallback = '', max = 1024) => {
       if (value === undefined) return fallback;
-      if (typeof value !== 'string' || value.length > max) { err(path, '必须是长度不超过 ' + max + ' 的文字'); return fallback; }
+      if (typeof value !== 'string' || value.length > max) { err(path, t('validate.textLimit', max)); return fallback; }
       budget.text += value.length;
-      if (budget.text > LIMITS.totalTextChars) { err(path, '项目文字总量过大'); return fallback; }
+      if (budget.text > LIMITS.totalTextChars) { err(path, t('validate.textBudget')); return fallback; }
       return value;
     };
     const num = (value, path, fallback, min, max, integer = false) => {
       if (value === undefined) return fallback;
-      if (!finite(value) || value < min || value > max || (integer && !Number.isInteger(value))) { err(path, '数值超出有效范围'); return fallback; }
+      if (!finite(value) || value < min || value > max || (integer && !Number.isInteger(value))) { err(path, t('validate.range')); return fallback; }
       return value;
     };
-    const ident = (value, path) => { if (!validId(value)) { err(path, '缺少有效的稳定 ID'); return ''; } return value; };
+    const ident = (value, path) => { if (!validId(value)) { err(path, t('validate.id')); return ''; } return value; };
     const enumValue = (value, values, path, fallback) => {
       if (value === undefined) return fallback;
-      if (!values.includes(value)) { err(path, '不支持的值'); return fallback; } return value;
+      if (!values.includes(value)) { err(path, t('validate.enum')); return fallback; } return value;
     };
     const list = (value, path, max, optional = false) => {
       if (value === undefined && optional) return [];
-      if (!dataArray(value, max)) { err(path, '必须是长度不超过 ' + max + ' 的普通数组，不能包含访问器或空项'); return []; }
+      if (!dataArray(value, max)) { err(path, t('validate.arrayLimit', max)); return []; }
       return value;
     };
     function point(value, path, fallback, normalized = true) {
@@ -387,79 +429,79 @@
         w: num(value.w, path + '.w', 1, Number.MIN_VALUE, normalized ? 1 : LIMITS.dimension),
         h: num(value.h, path + '.h', 1, Number.MIN_VALUE, normalized ? 1 : LIMITS.dimension)
       };
-      if (normalized && (out.x + out.w > 1.0000001 || out.y + out.h > 1.0000001)) err(path, '矩形超出画面边界');
-      if (asset && (out.x + out.w > asset.width + 0.000001 || out.y + out.h > asset.height + 0.000001)) err(path, '切帧区域超出素材尺寸');
+      if (normalized && (out.x + out.w > 1.0000001 || out.y + out.h > 1.0000001)) err(path, t('validate.bounds'));
+      if (asset && (out.x + out.w > asset.width + 0.000001 || out.y + out.h > asset.height + 0.000001)) err(path, t('validate.slice'));
       return out;
     }
     function safeJson(value, path, depth = 0, seen = new Set()) {
-      if (++budget.nodes > LIMITS.genericNodes || depth > LIMITS.genericDepth) { err(path, '数据结构过大或过深'); return null; }
+      if (++budget.nodes > LIMITS.genericNodes || depth > LIMITS.genericDepth) { err(path, t('validate.depth')); return null; }
       if (value === null || typeof value === 'boolean') return value;
       if (typeof value === 'string') return text(value, path, '', 65536);
-      if (typeof value === 'number') { if (!finite(value)) err(path, '只接受有限数值'); return finite(value) ? value : 0; }
-      if (!value || typeof value !== 'object') { err(path, '只接受可保存的 JSON 数据'); return null; }
-      if (seen.has(value)) { err(path, '不能有循环引用'); return null; }
+      if (typeof value === 'number') { if (!finite(value)) err(path, t('validate.finite')); return finite(value) ? value : 0; }
+      if (!value || typeof value !== 'object') { err(path, t('validate.json')); return null; }
+      if (seen.has(value)) { err(path, t('validate.cycle')); return null; }
       seen.add(value);
       let out;
       if (Array.isArray(value)) {
-        if (!dataArray(value, 32768)) { err(path, '数组过长或不是普通数据数组'); out = []; }
+        if (!dataArray(value, 32768)) { err(path, t('validate.arrayKind')); out = []; }
         else out = value.map((item, i) => safeJson(item, path + '[' + i + ']', depth + 1, seen));
       } else if (checkObj(value, path)) {
         out = {};
         const keys = Object.keys(value);
-        if (keys.length > 8192) err(path, '字段过多');
+        if (keys.length > 8192) err(path, t('validate.fields'));
         else for (const key of keys) out[key] = safeJson(value[key], path + '.' + key, depth + 1, seen);
       } else out = null;
       seen.delete(value);
       return out;
     }
-    if (!checkObj(raw, '项目')) return { ok: false, errors, project: null };
-    if (raw.format !== FORMAT) err('format', '不是动刻项目文件（支持原 ForgeFrame v1）');
-    if (raw.version !== VERSION) err('version', '不支持此项目版本');
+    if (!checkObj(raw, t('validate.project'))) return { ok: false, errors, project: null };
+    if (raw.format !== FORMAT) err('format', t('validate.format'));
+    if (raw.version !== VERSION) err('version', t('validate.version'));
     const project = {
-      format: FORMAT, version: VERSION, id: ident(raw.id, 'id'), name: text(raw.name, 'name', '我的动作项目', 256),
+      format: FORMAT, version: VERSION, id: ident(raw.id, 'id'), name: text(raw.name, 'name', t.source('project.default'), 256),
       assets: {}, clips: [], rig: null, references: {}, parts: [], activeClipId: null
     };
     if (checkObj(raw.assets, 'assets')) {
       const keys = Object.keys(raw.assets);
-      if (keys.length > LIMITS.assets) err('assets', '素材数量过多');
+      if (keys.length > LIMITS.assets) err('assets', t('validate.assetCount'));
       else for (const key of keys) {
         const path = 'assets.' + key, value = raw.assets[key];
         ident(key, path);
         if (!checkObj(value, path)) continue;
         const id = ident(value.id, path + '.id');
-        if (id !== key) err(path, '素材键与 ID 不一致');
+        if (id !== key) err(path, t('validate.key'));
         const data = value.dataUrl;
         let mime = 'image/png';
-        if (typeof data !== 'string' || data.length > LIMITS.maxAssetChars) err(path + '.dataUrl', '图片数据缺失或过大');
-        else if (budget.chars + data.length > LIMITS.totalAssetChars) err(path + '.dataUrl', '项目内嵌素材总量过大');
+        if (typeof data !== 'string' || data.length > LIMITS.maxAssetChars) err(path + '.dataUrl', t('validate.image'));
+        else if (budget.chars + data.length > LIMITS.totalAssetChars) err(path + '.dataUrl', t('validate.assets'));
         else {
           budget.chars += data.length;
           const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]*={0,2})$/i.exec(data);
-          if (!match || !match[2] || match[2].length % 4 !== 0) err(path + '.dataUrl', '只接受内嵌 PNG、JPEG、WebP 图片');
+          if (!match || !match[2] || match[2].length % 4 !== 0) err(path + '.dataUrl', t('validate.embedded'));
           else {
             mime = match[1].toLowerCase();
-            if (!imageHeader(match[2], mime)) err(path + '.dataUrl', '图片格式与文件头不一致');
+            if (!imageHeader(match[2], mime)) err(path + '.dataUrl', t('validate.header'));
           }
         }
-        if (value.mime !== undefined && value.mime !== mime) err(path + '.mime', '图片类型与数据不一致');
+        if (value.mime !== undefined && value.mime !== mime) err(path + '.mime', t('validate.mime'));
         const width = num(value.width, path + '.width', 0, 1, LIMITS.dimension, true);
         const height = num(value.height, path + '.height', 0, 1, LIMITS.dimension, true);
-        if (!width || !height) err(path, '必须保存有效图片尺寸');
-        if (width * height > LIMITS.pixels) err(path, '单张图片像素数量过多');
-        project.assets[key] = { id, name: text(value.name, path + '.name', '素材', 512), dataUrl: typeof data === 'string' ? data : '', width, height, mime };
+        if (!width || !height) err(path, t('validate.size'));
+        if (width * height > LIMITS.pixels) err(path, t('validate.pixels'));
+        project.assets[key] = { id, name: text(value.name, path + '.name', t.source('assets.count'), 512), dataUrl: typeof data === 'string' ? data : '', width, height, mime };
       }
     }
-    if (budget.chars > LIMITS.totalAssetChars) err('assets', '项目内嵌素材总量过大');
+    if (budget.chars > LIMITS.totalAssetChars) err('assets', t('validate.assets'));
 
     function assetRef(value, path) {
       const id = ident(value, path);
-      if (!own(project.assets, id)) err(path, '引用的素材不存在');
+      if (!own(project.assets, id)) err(path, t('validate.ref'));
       return id;
     }
     function frame(value, path, ids) {
       if (!checkObj(value, path)) return null;
       const id = ident(value.id, path + '.id');
-      if (ids.has(id)) err(path, '画面 ID 重复');
+      if (ids.has(id)) err(path, t('validate.frameId'));
       ids.add(id);
       const assetId = assetRef(value.assetId, path + '.assetId');
       const out = {
@@ -473,24 +515,24 @@
       const annotationIds = new Set();
       const annotations = list(value.annotations, path + '.annotations', LIMITS.annotationsPerFrame, true);
       budget.annotations += annotations.length;
-      if (budget.annotations > LIMITS.totalAnnotations) { err(path + '.annotations', '批注数据总量过大'); return out; }
+      if (budget.annotations > LIMITS.totalAnnotations) { err(path + '.annotations', t('validate.notes')); return out; }
       for (const [i, item] of annotations.entries()) {
         const p = path + '.annotations[' + i + ']';
         if (!checkObj(item, p)) continue;
         const aid = ident(item.id, p + '.id');
-        if (annotationIds.has(aid)) err(p, '批注 ID 重复');
+        if (annotationIds.has(aid)) err(p, t('validate.noteId'));
         annotationIds.add(aid);
         const sourcePoints = list(item.points, p + '.points', LIMITS.annotationPoints);
         budget.points += sourcePoints.length;
-        if (budget.points > LIMITS.totalAnnotationPoints) { err(p + '.points', '批注坐标总量过大'); continue; }
+        if (budget.points > LIMITS.totalAnnotationPoints) { err(p + '.points', t('validate.points')); continue; }
         const points = sourcePoints.map((n, j) => point(n, p + '.points[' + j + ']', { x: 0, y: 0 }));
         const tool = enumValue(item.tool, ['rect', 'arrow', 'pen'], p + '.tool', 'rect');
-        if (points.length < (tool === 'pen' ? 1 : 2)) err(p, '批注缺少坐标点');
+        if (points.length < (tool === 'pen' ? 1 : 2)) err(p, t('validate.emptyPoints'));
         out.annotations.push({ id: aid, tool, points, text: text(item.text, p + '.text', '', 8192) });
       }
       const revisions = list(value.revisions, path + '.revisions', 100, true);
       budget.revisions += revisions.length;
-      if (budget.revisions > LIMITS.totalRevisions) { err(path + '.revisions', '历史版本总量过大'); return out; }
+      if (budget.revisions > LIMITS.totalRevisions) { err(path + '.revisions', t('validate.revisions')); return out; }
       for (const [i, rev] of revisions.entries()) {
         const p = path + '.revisions[' + i + ']';
         if (!checkObj(rev, p)) continue;
@@ -507,32 +549,32 @@
     function clip(value, path, baseline = false) {
       if (!checkObj(value, path)) return null;
       const frames = list(value.frames, path + '.frames', LIMITS.framesPerClip);
-      if (!frames.length) err(path + '.frames', '动作至少需要一张画面');
+      if (!frames.length) err(path + '.frames', t('validate.emptyClip'));
       budget.frames += frames.length;
-      if (budget.frames > LIMITS.totalFrames) { err(path + '.frames', '项目总画面数量过多'); return null; }
+      if (budget.frames > LIMITS.totalFrames) { err(path + '.frames', t('validate.frames')); return null; }
       const frameIds = new Set(), eventIds = new Set();
       const out = {
-        id: ident(value.id, path + '.id'), name: text(value.name, path + '.name', '动作', 256),
+        id: ident(value.id, path + '.id'), name: text(value.name, path + '.name', t.source('clip.item'), 256),
         kind: enumValue(value.kind, ['normal', 'skill', 'baked'], path + '.kind', 'normal'),
         frames: frames.map((f, i) => frame(f, path + '.frames[' + i + ']', frameIds)).filter(Boolean),
         events: [], settings: { ...SETTINGS }, baseline: null
       };
       const frameIndices = new Map(out.frames.map((f, i) => [f.id, i]));
-      if (duration(out) > LIMITS.clipDuration) err(path, '单个动作时长超过一小时');
+      if (duration(out) > LIMITS.clipDuration) err(path, t('validate.hour'));
       const events = list(value.events, path + '.events', LIMITS.eventsPerClip, true);
       budget.events += events.length;
-      if (budget.events > LIMITS.totalEvents) { err(path + '.events', '事件总量过大'); return out; }
+      if (budget.events > LIMITS.totalEvents) { err(path + '.events', t('validate.eventCount')); return out; }
       for (const [i, valueEvent] of events.entries()) {
         const p = path + '.events[' + i + ']';
         if (!checkObj(valueEvent, p)) continue;
         const id = ident(valueEvent.id, p + '.id');
-        if (eventIds.has(id)) err(p, '事件 ID 重复');
+        if (eventIds.has(id)) err(p, t('validate.eventId'));
         eventIds.add(id);
         const frameId = ident(valueEvent.frameId, p + '.frameId');
-        if (!frameIds.has(frameId)) err(p, '事件绑定的画面不存在');
+        if (!frameIds.has(frameId)) err(p, t('validate.start'));
         const endFrameId = valueEvent.endFrameId == null ? null : ident(valueEvent.endFrameId, p + '.endFrameId');
-        if (endFrameId && !frameIds.has(endFrameId)) err(p, '事件结束画面不存在');
-        if (endFrameId && frameIndices.get(endFrameId) < frameIndices.get(frameId)) err(p, '事件结束画面不能位于开始画面之前');
+        if (endFrameId && !frameIds.has(endFrameId)) err(p, t('validate.end'));
+        if (endFrameId && frameIndices.get(endFrameId) < frameIndices.get(frameId)) err(p, t('validate.reversed'));
         const type = enumValue(valueEvent.type, EVENT_TYPES, p + '.type', 'spark');
         const event = {
           id, frameId, endFrameId, type,
@@ -555,7 +597,7 @@
         };
       }
       if (value.baseline != null) {
-        if (baseline) err(path + '.baseline', '对照版本不能嵌套对照版本');
+        if (baseline) err(path + '.baseline', t('validate.nested'));
         else out.baseline = clip(value.baseline, path + '.baseline', true);
       }
       return out;
@@ -563,14 +605,14 @@
     const clipIds = new Set();
     project.clips = list(raw.clips, 'clips', LIMITS.clips).map((value, i) => {
       const out = clip(value, 'clips[' + i + ']');
-      if (out) { if (clipIds.has(out.id)) err('clips[' + i + ']', '动作 ID 重复'); clipIds.add(out.id); }
+      if (out) { if (clipIds.has(out.id)) err('clips[' + i + ']', t('validate.clipId')); clipIds.add(out.id); }
       return out;
     }).filter(Boolean);
-    if (budget.frames > LIMITS.totalFrames) err('clips', '项目总画面数量过多');
-    if (budget.points > LIMITS.totalAnnotationPoints || budget.annotations > LIMITS.totalAnnotations) err('annotations', '批注数据总量过大');
+    if (budget.frames > LIMITS.totalFrames) err('clips', t('validate.frames'));
+    if (budget.points > LIMITS.totalAnnotationPoints || budget.annotations > LIMITS.totalAnnotations) err('annotations', t('validate.notes'));
     if (raw.activeClipId != null) {
       const active = ident(raw.activeClipId, 'activeClipId');
-      if (!clipIds.has(active)) err('activeClipId', '当前动作不存在');
+      if (!clipIds.has(active)) err('activeClipId', t('validate.active'));
       project.activeClipId = active;
     } else project.activeClipId = project.clips.length ? project.clips[0].id : null;
     if (raw.references !== undefined && !checkObj(raw.references, 'references')) { /* issue already collected */ }
@@ -582,9 +624,9 @@
     project.parts = list(raw.parts, 'parts', 1024, true).map((value, i) => safeJson(value, 'parts[' + i + ']'));
     const partIds = new Set();
     for (const [i, part] of project.parts.entries()) {
-      if (!plain(part)) { err('parts[' + i + ']', '部件必须是数据对象'); continue; }
+      if (!plain(part)) { err('parts[' + i + ']', t('validate.part')); continue; }
       const id = ident(part.id, 'parts[' + i + '].id');
-      if (partIds.has(id)) err('parts[' + i + ']', '部件 ID 重复');
+      if (partIds.has(id)) err('parts[' + i + ']', t('validate.partId'));
       partIds.add(id);
       assetRef(part.assetId, 'parts[' + i + '].assetId');
     }
@@ -593,7 +635,7 @@
 
   function aiRequest(project, clip, frameId, options = {}) {
     const index = clip.frames.findIndex(frame => frame.id === frameId);
-    if (index < 0) throw new Error('找不到要修改的画面。');
+    if (index < 0) throw new Error(t('error.noEditFrame'));
     const frame = clip.frames[index];
     const count = clamp(Math.trunc(Number(options.neighborCount) || 2), 1, 4);
     function metadata(f) {
@@ -604,7 +646,7 @@
       };
     }
     const constraints = options.constraints === undefined
-      ? ['保持角色身份、服装配色与武器设计一致', '保持画布尺寸与角色原点不变', '只修改选定区域，保留其他部位', '与提供的前后姿势连续，不新增镜头运动']
+      ? [t('request.character'), t('request.canvas'), t('request.region'), t('request.neighbors')]
       : (Array.isArray(options.constraints) ? options.constraints.map(String) : [String(options.constraints)]);
     const instruction = options.instruction ?? options.instructions ?? options.note ?? frame.note ?? '';
     return {
@@ -630,7 +672,7 @@
 
   function runtimeExport(project) {
     const result = validateProject(project);
-    if (!result.ok) throw new Error('项目数据无效：' + result.errors.slice(0, 4).join('；'));
+    if (!result.ok) throw new Error(t('error.invalidProject') + result.errors.slice(0, 4).join(t('validate.join')));
     return result.project;
   }
 
@@ -644,9 +686,9 @@
   }
 
   const api = Object.freeze({
-    FORMAT, VERSION, VIEW_KEYS, SETTINGS, LIMITS, uid, clone, newProject, makeFrame, makeClip, recipeClip,
+    t, FORMAT, VERSION, VIEW_KEYS, SETTINGS, LIMITS, uid, clone, newProject, makeFrame, makeClip, recipeClip,
     duration, frameAt, frameStart, eventTime, eventKind, eventsBetween, activeHitboxes, inspectInterrupt, cloneFrame, removeFrame,
-    reorderFrame, retime, phaseRuns, planPhaseDuration, validateProject, aiRequest, runtimeExport, downloadName
+    reorderFrame, retime, checkHolds, planHolds, phaseRuns, planPhaseDuration, validateProject, aiRequest, runtimeExport, downloadName
   });
   root.FFCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
