@@ -64,7 +64,7 @@ python3 tests/interrupt_roundtrip.py
 
 ## English
 
-MotionNotch is a local, Simplified Chinese sprite timing editor with an optional Godot 4 demo. Open `forgeframe.html`, choose **打开项目** (Open), import `godot/example.forgeframe.json`, and drag pose 4 onto pose 6. Compare with `examples/reordered.forgeframe.json`: the cue moves from 290 to 430 ms while the hit window ends at 465 ms. No account, API key or npm install is required. Tests cover the scripted editor and headless Godot, not real browser rendering or physical audio. Back up your project JSON locally; it embeds artwork.
+MotionNotch is an offline 2D sprite animation editor with Simplified Chinese and English interfaces and an optional Godot 4 demo. Open `forgeframe.html`, switch to English if needed, choose **Open project** (打开项目), import `godot/example.forgeframe.json`, and drag pose 4 onto pose 6. Compare with `examples/reordered.forgeframe.json`: the cue moves from 290 to 430 ms while the hit window ends at 465 ms. No account, API key or npm install is required. Tests cover the scripted editor and headless Godot, not real browser rendering or physical audio. Back up your project JSON locally; it embeds artwork.
 
 ## 常见用途 · Search by task
 
