@@ -413,12 +413,24 @@ func make_sprite_frames() -> SpriteFrames:
 		var name = str(clip.id)
 		result.add_animation(name)
 		result.set_animation_loop(name, false)
-		result.set_animation_speed(name, 1.0)
+		# SpriteFrames stores relative durations with a 0.01 lower bound.
+		# Scale both clock and weights, so seconds = weight / fps is unchanged.
+		# Keep the old 1 FPS convention for clips whose holds are all >=10 ms.
+		var fps := 1.0
+		var longest_ms := 0.0
+		for frame in clip.frames:
+			var hold_ms := float(frame.duration)
+			fps = maxf(fps, 10.0 / hold_ms)
+			longest_ms = maxf(longest_ms, hold_ms)
+		if not is_finite(fps) or longest_ms / 1000.0 * fps > 3.4028234e38:
+			last_error = "此段时长跨度超出 SpriteFrames 精度。 / Hold range exceeds SpriteFrames precision."
+			return null
+		result.set_animation_speed(name, fps)
 		for frame in clip.frames:
 			var atlas = AtlasTexture.new()
 			atlas.atlas = textures[str(frame.assetId)]
 			atlas.region = Rect2(float(frame.rect.x), float(frame.rect.y), float(frame.rect.w), float(frame.rect.h))
-			result.add_frame(name, atlas, float(frame.duration) / 1000.0)
+			result.add_frame(name, atlas, float(frame.duration) / 1000.0 * fps)
 	return result
 
 

@@ -5,7 +5,7 @@ import re
 ROOT = Path(__file__).resolve().parent
 src = ROOT / 'src'
 css = '\n'.join((src / name).read_text(encoding='utf-8') for name in ['styles.css', 'rig.css'])
-js = '\n;\n'.join((src / name).read_text(encoding='utf-8') for name in ['core.js', 'io.js', 'rig.js', 'app.js'])
+js = (src / 'i18n.js').read_text(encoding='utf-8') + '\n' + '\n;\n'.join((src / name).read_text(encoding='utf-8') for name in ['core.js', 'io.js', 'rig.js', 'app.js'])
 js = re.sub(r'</script', r'<\\/script', js, flags=re.IGNORECASE)
 page = (src / 'index.html').read_text(encoding='utf-8').replace('<!-- STYLES -->', '<style>\n' + css + '\n</style>').replace('<!-- SCRIPTS -->', '<script>\n' + js + '\n</script>')
 # Keep the license with the single-file application when copied on its own.

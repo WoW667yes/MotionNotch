@@ -294,6 +294,7 @@ test('the real demo builder produces a complete project accepted by runtimeExpor
     decodeDemoImage: async () => ({ naturalWidth: 1024, naturalHeight: 768 })
   });
   vm.runInContext('globalThis.window=globalThis;', context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/i18n.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/core.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/rig.js'), 'utf8'), context);
   vm.runInContext(`

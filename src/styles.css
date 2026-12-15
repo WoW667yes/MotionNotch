@@ -55,3 +55,26 @@
  .interrupt-row .mono{grid-column:1/-1;grid-row:3}
  .interrupt-row strong{grid-column:2;grid-row:1}
 }
+
+/* Keep the language switch available on narrow screens without covering transport. */
+.language-field{width:auto;min-height:34px;font-size:12px;max-width:105px;flex:none;padding:5px 7px}
+.header-actions{flex-wrap:wrap;justify-content:flex-end}
+html:lang(en) .brand small{display:none}
+html:lang(en) .app-header{height:auto;min-height:68px;flex-wrap:wrap;padding-block:10px}
+html:lang(en) .playback-bar,html:lang(en) .timeline-header,html:lang(en) .timeline-footer,
+html:lang(en) .transport,html:lang(en) .timeline-header>.row,html:lang(en) .stage-titlebar{flex-wrap:wrap}
+html:lang(en) .inspector-section .button,html:lang(en) .ff-rig-panel .button,html:lang(en) .asset-sidebar .button{white-space:normal;height:auto;min-height:30px;line-height:1.3;padding-block:6px}
+html:lang(en) .ff-rig-row,html:lang(en) .ff-ref-header,html:lang(en) .ff-ref-toolbar{flex-wrap:wrap}
+@media(min-width:901px){html:lang(en) .clip-workspace{min-height:765px}}
+@media(min-width:901px) and (max-width:1110px){html:lang(en) .clip-workspace{min-height:840px}}
+html:lang(en) .stage-titlebar h1,html:lang(en) .inspector-section label{overflow-wrap:anywhere}
+html:lang(en) .tool-group,html:lang(en) .view-options{flex-wrap:wrap}
+html:lang(en) .inspector-tabs{min-height:53px;gap:4px;padding-inline:6px}
+html:lang(en) .clip-filters button{padding-inline:2px}
+html:lang(en) .clip-filters{gap:2px}
+html:lang(en) .import-card{text-align:center;overflow-wrap:anywhere}
+html:lang(en) .app-footer{min-height:26px;height:auto;padding-block:5px}
+html:lang(en) .workspace-tabs{flex-wrap:wrap;gap:12px}
+html:lang(en) .stage-bottomline>span{max-width:56%}
+@media(max-width:1040px){.app-header{height:auto;min-height:66px;flex-wrap:wrap;padding-block:10px}.header-actions{gap:5px}}
+@media(max-width:640px){.header-actions{justify-content:flex-start}.header-actions .language-field{min-width:82px}html:lang(en) .workspace-nav{height:auto;flex-wrap:wrap}html:lang(en) .app-footer>span:last-child{display:none}}
